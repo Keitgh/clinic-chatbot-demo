@@ -11,6 +11,7 @@ A clickable demo of an AI assistant for an aesthetic clinic. A patient chats on 
 - Medical, discount or unclear questions handed to a person, with a summary of the chat
 - Messages the system sends later on its own: a reminder the day before, a doctor-approved follow-up and a top-up reminder
 - Promotions sent only to patients who agreed to receive them (PDPA)
+- A morning report for the clinic owner: what needs attention today, the patient's progress, and a sample day's numbers
 
 Type a clinic's name in the box at the top to personalise the demo.
 

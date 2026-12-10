@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Clinic chatbot demo</title>
-<meta name="claude:search" content="An interactive demo of an AI patient assistant for an aesthetic clinic. Tap replies or type questions in a phone chat to see it answer prices, book a consult, take a deposit, send a pre-visit form, hand medical questions to a nurse and send reminders. A clinic view beside the phone shows the booking pipeline, staff handoffs, scheduled messages and an activity log. Also called a chatbot prototype or AI receptionist mock-up.">
+<meta name="claude:search" content="An interactive demo of an AI patient assistant for an aesthetic clinic. Tap replies or type questions in a phone chat to see it answer prices, book a consult, take a deposit, send a pre-visit form, hand medical questions to a nurse and send reminders. A morning report shows the clinic owner what needs attention. A clinic view beside the phone shows the booking pipeline, staff handoffs, scheduled messages and an activity log. Also called a chatbot prototype or AI receptionist mock-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -99,6 +99,21 @@ main.band{max-width:1340px;margin:0 auto;display:grid;grid-template-columns:minm
 .sk button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-align:left;padding:8px 12px;font-size:14px;line-height:1.3}
 .sk button b{display:block;font-size:15px}
 .sk button:hover{border-color:var(--plum)}
+.sk .wide{grid-column:1/-1;border:1.5px solid var(--plum)}
+.report{border:2px solid var(--plum);border-radius:16px;padding:16px 18px;margin-bottom:22px;background:var(--bg)}
+.report[hidden]{display:none}
+.report header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.report h3{font-size:18px;margin:0}
+.report header span{display:block;font-size:13px;color:var(--mute)}
+.xbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600;flex:none}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
+.report h4{font-size:14px;margin:0 0 6px}
+.rrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
+.rrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.need{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.need li{font-size:14px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--warn) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line))}
+.need li.ok{background:var(--panel);border-color:var(--line);color:var(--mute)}
+.rnote{font-size:13px;color:var(--mute);margin:10px 0 0}
 .ops h2{font:400 32px/1.1 "Instrument Serif",Georgia,serif}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:22px}
 .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
@@ -130,8 +145,9 @@ h3{font-size:15px;margin:0 0 8px}
 .key span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--teal)}
 .key .k2::before{background:var(--plum)}
 .key .k3::before{background:var(--warn)}
+@media(max-width:760px){.top .in{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){main.band{grid-template-columns:minmax(0,1fr)}.phonecol{max-width:420px;width:100%;margin:0 auto}}
-@media(max-width:600px){.top .in{grid-template-columns:minmax(0,1fr)}.phone{height:600px}.two{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}}
+@media(max-width:600px){.rgrid{grid-template-columns:minmax(0,1fr)}.top .in{grid-template-columns:minmax(0,1fr)}.phone{height:600px}.two{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}}
 </style>
 </head>
 <body>
@@ -172,12 +188,13 @@ h3{font-size:15px;margin:0 0 8px}
     </div>
     <div class="skip">
       <h2>Skip ahead in time</h2>
-      <p>See the messages the system sends later on its own.</p>
+      <p>See the messages the system sends later on its own, and the owner’s morning report.</p>
       <div class="sk">
         <button type="button" data-skip="remind"><b>Day before visit</b>Appointment reminder</button>
         <button type="button" data-skip="follow"><b>After the consult</b>Doctor-approved follow-up</button>
         <button type="button" data-skip="rebook"><b>14 weeks later</b>Top-up reminder</button>
         <button type="button" data-skip="promo"><b>A month later</b>Promotion, if allowed</button>
+        <button type="button" class="wide" data-skip="report"><b>Next morning, 8 am</b>The owner’s morning report</button>
       </div>
     </div>
   </section>
@@ -185,6 +202,7 @@ h3{font-size:15px;margin:0 0 8px}
   <section class="ops" aria-label="Clinic view">
     <h2>Clinic view</h2>
     <p>Everything the assistant does is tracked here for the clinic team.</p>
+    <div class="report" id="report" hidden aria-live="polite"></div>
     <div class="kpis">
       <div class="kpi"><span>First reply</span><b>38 sec</b><span>while the clinic was closed</span></div>
       <div class="kpi"><span>Lead source</span><b>Instagram ad</b><span>“Jawline Dec” campaign</span></div>
@@ -328,6 +346,7 @@ function quickBook(){
   if(!S.form){S.form=true;done('Form');enq('follow','Follow-up 1 of 3','2 days after consult')}
 }
 function skip(k){
+  if(k==='report')return report();
   if(S.busy)return;
   S.chips=[];
   if(k==='remind'){
@@ -351,6 +370,23 @@ function skip(k){
   }
 }
 
+function report(){
+  const need=S.hand.slice().reverse().map(h=>`<li><b>${esc(h.reason)}</b> from Rachel T., waiting since ${esc(h.t)}</li>`);
+  if(S.slot&&!S.paid)need.push(`<li><b>Hot lead:</b> Rachel T. picked ${esc(S.slot)} but hasn’t paid the deposit</li>`);
+  const row=(a,b)=>`<div class="rrow"><span>${a}</span><b>${b}</b></div>`;
+  const r=$('report');
+  r.innerHTML=`<header><div><h3>Morning report for Dr Lim</h3><span>8:00 am · sent to the owner by WhatsApp or email</span></div><button class="xbtn" type="button" id="xrep">Hide</button></header>
+  <div class="rgrid"><div><h4>Needs you today</h4><ul class="need">${need.length?need.join(''):'<li class="ok">Nothing is waiting for you today.</li>'}</ul>
+  <h4>Rachel T. (from this demo)</h4>
+  ${row('Status',esc(S.status))}${row('Booking',S.slot?esc(S.slot):'None yet')}${row('Deposit',S.paid?'S$50 paid':'Not paid')}${row('Pre-visit form',S.form?'Received':'Not yet')}${row('Scheduled messages',S.queue.length)}</div>
+  <div><h4>Across the clinic yesterday</h4>
+  ${row('New enquiries','24')}${row('Median first reply','41 sec')}${row('Consults booked','7')}${row('Deposits paid','S$350')}${row('Treatments booked','4')}${row('No-shows','1')}${row('Payments received','S$3,860')}
+  <p class="rnote">Sample figures. A real report takes every number from the clinic’s booking and payment systems, and never includes health details.</p></div></div>`;
+  r.hidden=false;
+  S.log.unshift({t:'8:00 am',text:'Morning report sent to Dr Lim',k:'ok'});render();
+  r.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+}
+
 function init(){
   S={feed:[],log:[],queue:[],hand:[],chips:[],done:new Set(['Enquiry']),slot:null,paid:false,form:false,consent:null,tx:null,status:'New enquiry',busy:false,typing:false,min:23*60+48};
   S.feed=[{who:'div',text:'Today'},
@@ -359,7 +395,7 @@ function init(){
     {who:'bot',text:'The consult is S$80, and it’s waived if you go ahead with treatment the same day. Would you like to book one?',time:'11:48 pm'}];
   S.log=[{t:'11:48 pm',text:'Answered from the approved price list',k:'ai'},{t:'11:47 pm',text:'First reply sent in 38 seconds (clinic closed)',k:'ai'},{t:'11:47 pm',text:'Lead tagged: Instagram ad “Jawline Dec”',k:'ai'},{t:'11:47 pm',text:'New enquiry from Rachel T.',k:'ok'}];
   S.chips=[C.book,C.down,C.human];
-  $('intake').reset();$('sheet').hidden=true;
+  $('intake').reset();$('sheet').hidden=true;$('report').hidden=true;
   render();
 }
 
@@ -371,6 +407,7 @@ $('intake').addEventListener('submit',submitForm);
 document.querySelector('.sk').addEventListener('click',e=>{const b=e.target.closest('[data-skip]');if(b)skip(b.dataset.skip)});
 $('clinic').addEventListener('input',render);
 $('reset').addEventListener('click',init);
+$('report').addEventListener('click',e=>{if(e.target.id==='xrep')$('report').hidden=true});
 init();
 }
 </script>
