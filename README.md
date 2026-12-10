@@ -1,21 +1,28 @@
-# AI patient assistant demo
+# Kate: AI agents for aesthetic clinics (demo)
 
-A clickable demo of an AI assistant for an aesthetic clinic. A patient chats on the phone on the left. The clinic view on the right shows what the system does behind the scenes.
+A clickable demo of AI agents running an aesthetic clinic's workflows, not a chatbot. Patients talk to one AI concierge, Kate. Behind her, four agents (Concierge, Booking, Patient care and Operations) do the work, and people approve what matters.
 
 **Live demo:** https://keitgh.github.io/clinic-chatbot-demo/
 
 ## What it shows
-- An instant reply to a late-night enquiry from an Instagram ad, with the lead source tagged
-- Booking a consult from live slots, with a S$50 deposit to hold the slot
-- A pre-visit form, with flagged answers sent to a nurse for review
-- Medical, discount or unclear questions handed to a person, with a summary of the chat
-- Messages the system sends later on its own: a reminder the day before, a doctor-approved follow-up and a top-up reminder
-- Promotions sent only to patients who agreed to receive them (PDPA)
-- A morning report for the clinic owner: what needs attention today, the patient's progress, and a sample day's numbers
+- **The same 11:30 pm WhatsApp message answered two ways:** a traditional chatbot's reply next to the AI agent's, plus what the agents do behind the scenes.
+- **How Kate is organised:** channels, Kate as the orchestrator, the four agents, the clinic's systems and the people in charge. The agent at work lights up as the demo plays.
+- **Three live panes:** the shared inbox, the agents' work log (each step with the system used and why), and the clinic's numbers for the week.
 
-Type a clinic's name in the box at the top to personalise the demo.
+## The eight workflows
+1. **Late-night enquiry:** a pigmentation enquiry before a wedding becomes a paid consultation, with the CRM updated, a reminder set and a summary for the doctor.
+2. **Photos for the doctor:** an image quality check, a retake, the photo filed, and a medical question passed to the doctor.
+3. **Missed call, cancellation:** a missed call followed up on WhatsApp, the visit moved, and the empty slot refilled from the waiting list.
+4. **Aftercare escalation:** a recovery check-in finds warning signs, and the nurse is alerted at once (995 for emergencies).
+5. **Packages and reviews:** personalised reminders for overdue reviews and unused package sessions, sent only with consent and after approval.
+6. **Stock from bookings:** consumables forecast from booked procedures, expiry warnings, and a restock request for approval.
+7. **Consult notes to sign:** a digital health form, a recording made with consent, and draft notes the doctor checks and signs.
+8. **Insights and alerts:** an early warning about no-shows, the last 30 days' numbers (conversion, ad cost per new patient, appointment use, revenue by branch, productivity, retention), and the owner's morning brief.
+
+Pick any workflow, or press **Play all 8**. You'll be asked to approve things along the way, as the nurse, the manager or the doctor. Type a clinic's name at the top to personalise the demo.
 
 ## Notes
-- The clinic, prices, doctor, nurse and patient are made up.
-- The replies are scripted. Nothing connects to WhatsApp, a calendar or a payment provider.
+- The clinic, prices, people and figures are made up.
+- Everything is scripted. Nothing connects to WhatsApp, a calendar, a payment provider or patient records.
+- Kate never diagnoses or gives medical advice. Clinical questions go to doctors and nurses.
 - It's a single `index.html` file with no build step.

@@ -3,32 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clinic chatbot demo</title>
-<meta name="claude:search" content="An interactive demo of an AI patient assistant for an aesthetic clinic. Tap replies or type questions in a phone chat to see it answer prices, book a consult, take a deposit, send a pre-visit form, hand medical questions to a nurse and send reminders. A morning report shows the clinic owner what needs attention. A clinic view beside the phone shows the booking pipeline, staff handoffs, scheduled messages and an activity log. Also called a chatbot prototype or AI receptionist mock-up.">
+<title>Kate, AI agents for aesthetic clinics: live demo</title>
+<meta name="description" content="A traditional chatbot answers messages; Kate's AI agents run the clinic's workflows. Watch a late-night enquiry become a paid consultation, photos and notes prepared for the doctor to sign, a cancelled slot refilled, an aftercare concern escalated, packages followed up, stock planned from bookings and management warned early. Fictional clinic and sample data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE calm, polished, clinical-elegant: something a clinic owner trusts in one glance
-   IDEA a patient's phone beside the clinic's back office, the same conversation seen from both sides
-   PICTURE the live phone chat is the picture; the clinic view mirrors every step as it happens
-   COLOUR white ground, deep plum band and controls, blush patient bubbles, teal for automated actions, burnt orange for "needs a person"
-   TYPE Instrument Serif for the title, Plus Jakarta Sans for everything else
-   LAYOUT plum title band; phone left, clinic view right on a laptop; phone then clinic view stacked on a phone */
+/* VOICE calm, assured, clinical-elegant: an operations room a doctor-owner trusts
+   IDEA not a chatbot: one concierge in front, four agents behind her, people approving what matters
+   PICTURE the same 11:30 pm message answered two ways, then the agents working live
+   COLOUR white ground, deep plum band and controls, blush for Kate, teal for done, gold for the orchestrator, burnt orange for urgent
+   TYPE Instrument Serif headings, Plus Jakarta Sans text (same as the website)
+   LAYOUT header, comparison, architecture, workflow picker, then inbox | work log | clinic; stacked on a phone */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#140c13);
---ink:light-dark(#24131f,#f5eaf0);
---mute:light-dark(#6f5a68,#b8a4b1);
---plum:light-dark(#5b2450,#d79ac6);
---band:light-dark(#5b2450,#33152e);
---blush:light-dark(#f9e2ea,#43253a);
---panel:light-dark(#fbf5f8,#1d121b);
---line:light-dark(#ecdde5,#3a2836);
---teal:light-dark(#0a7c77,#4fd1c5);
---warn:light-dark(#b4441b,#ff9a6b);
---chat:light-dark(#f4ede9,#0d080c);
---bub:light-dark(#ffffff,#2a1a26);
---frame:#1c1118}
+--bg:light-dark(#ffffff,#140c13);--ink:light-dark(#24131f,#f5eaf0);--mute:light-dark(#6f5a68,#b8a4b1);
+--plum:light-dark(#5b2450,#d79ac6);--band:light-dark(#5b2450,#33152e);--blush:light-dark(#f9e2ea,#43253a);
+--panel:light-dark(#fbf5f8,#1d121b);--line:light-dark(#ecdde5,#3a2836);--teal:light-dark(#0a7c77,#4fd1c5);
+--warn:light-dark(#b4441b,#ff9a6b);--gold:light-dark(#8a6414,#e3c16f);--blue:light-dark(#2f5fb3,#8fb3ff);
+--slate:light-dark(#4a5560,#b7c2cc);--chat:light-dark(#f4ede9,#0d080c);--bub:light-dark(#ffffff,#2a1a26)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -37,378 +29,619 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",sy
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
-.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
-.top{background:var(--band);color:#fff}
-.top .in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
-h1{font:400 clamp(34px,5vw,50px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
-.top p{margin:0;max-width:60ch;color:#f1dceb}
+.band{padding-inline:max(3vw,16px)}
+.wrap{max-width:1440px;margin:0 auto}
+h2{font:400 27px/1.1 "Instrument Serif",Georgia,serif;margin:0 0 4px}
+h3{font-size:14px;margin:18px 0 8px;color:var(--mute);font-weight:600}
+.sub{margin:0 0 12px;color:var(--mute);font-size:14px}
+/* header */
+.top{background:var(--band);color:#fff;padding-block:clamp(24px,3vw,40px)}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 40px;align-items:end}
+.eyebrow{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#e2c3d8;margin:0 0 8px;font-weight:600}
+h1{font:400 clamp(32px,4.6vw,52px)/1.05 "Instrument Serif",Georgia,serif;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+.top p.lead{margin:0;max-width:72ch;color:#f1dceb}
 .top small{display:block;margin-top:10px;font-size:13px;color:#e2c3d8}
 .ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
 .ctl label{display:grid;gap:4px;font-size:14px;color:#f1dceb}
-.ctl input{height:44px;width:min(260px,100%);border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 12px;font-size:16px}
+.ctl input{height:44px;width:min(240px,100%);border-radius:10px;border:1px solid #ffffff55;background:#ffffff14;color:#fff;padding:0 12px;font-size:16px}
 .ghost{height:44px;border-radius:10px;border:1px solid #ffffff88;background:none;color:#fff;padding:0 16px;font-weight:600}
 .ghost:hover{background:#ffffff1f}
-main.band{max-width:1340px;margin:0 auto;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
-.phone{position:relative;height:640px;border:10px solid var(--frame);border-radius:38px;background:var(--chat);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 40px -22px #3a0f2f88}
-.ph-top{display:flex;gap:10px;align-items:center;padding:14px 14px 12px;background:var(--band);color:#fff}
-.av{width:38px;height:38px;border-radius:50%;background:#f9e2ea;color:#5b2450;display:grid;place-items:center;font-weight:700;flex:none}
-.ph-top b{display:block;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ph-top span{font-size:13px;color:#ecd2e3}
-.feed{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px;scroll-behavior:smooth}
-.b{max-width:84%;padding:8px 11px 5px;border-radius:14px;font-size:15px;line-height:1.42;box-shadow:0 1px 0 #0000000f}
-.b p{margin:0}
-.b time{display:block;text-align:right;font-size:13px;color:var(--mute);line-height:1.3;white-space:nowrap}
-.bot{align-self:flex-start;background:var(--bub);border-top-left-radius:4px}
-.pt{align-self:flex-end;background:var(--blush);border-top-right-radius:4px}
-.div{align-self:center;margin:8px 0 4px;font-size:13px;font-weight:600;color:var(--mute);background:var(--bub);padding:3px 12px;border-radius:999px}
-.sys{align-self:center;max-width:90%;text-align:center;font-size:13px;color:var(--warn);background:var(--bub);border:1px dashed var(--warn);padding:6px 12px;border-radius:10px}
-.card{align-self:flex-start;width:80%;background:var(--bub);border-radius:14px;padding:12px;display:grid;gap:8px}
-.card b{font-size:15px}
-.card span{font-size:13px;color:var(--mute)}
-.card button,.pri{min-height:44px;border:0;border-radius:10px;background:var(--plum);color:var(--bg);font-weight:700}
-.card button:disabled{background:var(--panel);color:var(--teal);cursor:default}
-.typing{display:flex;gap:4px;padding:12px 14px}
-.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
-.typing i:nth-child(2){animation-delay:.15s}
-.typing i:nth-child(3){animation-delay:.3s}
-@keyframes dot{0%,60%,100%{opacity:.3;transform:none}30%{opacity:1;transform:translateY(-3px)}}
-@media(prefers-reduced-motion:reduce){.typing i{animation:none}.feed{scroll-behavior:auto}}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px 8px}
-.chips:empty{display:none}
-.chip{min-height:44px;padding:0 14px;border-radius:999px;border:1.5px solid var(--plum);background:var(--bub);color:var(--plum);font-size:14px;font-weight:600}
-.chip:hover{background:var(--blush)}
-.chip:disabled{opacity:.45;cursor:default}
-.bar{display:flex;gap:8px;padding:8px 10px 12px;background:var(--chat);border-top:1px solid var(--line)}
-.bar input{flex:1;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bub);padding:0 16px;font-size:16px}
-.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--plum);color:var(--bg);display:grid;place-items:center;flex:none}
-.sheet{position:absolute;inset:0;background:color-mix(in srgb,var(--frame) 55%,transparent);display:flex;align-items:flex-end}
-.sheet[hidden]{display:none}
-.sheet form{width:100%;background:var(--bub);border-radius:20px 20px 0 0;padding:18px 16px;display:grid;gap:12px;max-height:92%;overflow-y:auto}
-.sheet h3{margin:0;font-size:17px}
-.q{display:grid;gap:6px;font-size:15px}
-.yn{display:flex;gap:8px}
-.yn label{flex:1;min-height:44px;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:15px;cursor:pointer}
-.yn label:has(input:checked){border-color:var(--plum);background:var(--blush);font-weight:600}
-.yn input{accent-color:var(--plum)}
-.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4}
-.ck input{width:20px;height:20px;margin-top:1px;accent-color:var(--plum);flex:none}
-.skip{margin-top:18px}
-.skip h2,.ops h2{font-size:17px;margin:0 0 4px}
-.skip p,.ops>p{margin:0 0 12px;font-size:14px;color:var(--mute)}
-.sk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.sk button{min-height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel);text-align:left;padding:8px 12px;font-size:14px;line-height:1.3}
-.sk button b{display:block;font-size:15px}
-.sk button:hover{border-color:var(--plum)}
-.sk .wide{grid-column:1/-1;border:1.5px solid var(--plum)}
-.report{border:2px solid var(--plum);border-radius:16px;padding:16px 18px;margin-bottom:22px;background:var(--bg)}
-.report[hidden]{display:none}
-.report header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.report h3{font-size:18px;margin:0}
-.report header span{display:block;font-size:13px;color:var(--mute)}
-.xbtn{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:none;font-weight:600;flex:none}
-.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:14px}
-.report h4{font-size:14px;margin:0 0 6px}
-.rrow{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:5px 0;border-bottom:1px solid var(--line)}
-.rrow b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.need{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
-.need li{font-size:14px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--warn) 8%,var(--bg));border:1px solid color-mix(in srgb,var(--warn) 35%,var(--line))}
-.need li.ok{background:var(--panel);border-color:var(--line);color:var(--mute)}
-.rnote{font-size:13px;color:var(--mute);margin:10px 0 0}
-.ops h2{font:400 32px/1.1 "Instrument Serif",Georgia,serif}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px;margin-bottom:22px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.kpi span{display:block;font-size:13px;color:var(--mute)}
-.kpi b{display:block;font-size:clamp(20px,2.2vw,26px);line-height:1.2;margin:2px 0}
-.kpi.st b{color:var(--plum)}
-.pipe{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.pipe li{font-size:13px;color:var(--mute);line-height:1.25}
-.pipe li::before{content:"";display:block;height:10px;border-radius:5px;background:var(--line);margin-bottom:6px}
-.pipe li.on{color:var(--ink);font-weight:600}
-.pipe li.on::before{background:var(--plum)}
-h3{font-size:15px;margin:0 0 8px}
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:22px}
-.hand{display:grid;gap:8px}
-.ho{border:1px solid color-mix(in srgb,var(--warn) 45%,var(--line));background:color-mix(in srgb,var(--warn) 7%,var(--bg));border-radius:12px;padding:10px 12px;font-size:14px}
-.ho header{display:flex;justify-content:space-between;gap:8px;font-weight:700;color:var(--warn)}
-.ho time{font-weight:500;white-space:nowrap}
-.ho p{margin:4px 0 0}
-.empty{font-size:14px;color:var(--mute);border:1px dashed var(--line);border-radius:12px;padding:12px}
-.qu,.log{list-style:none;margin:0;padding:0}
-.qu li{display:grid;gap:2px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;font-size:14px;margin-bottom:6px}
-.qu li span{color:var(--teal);font-weight:600;white-space:nowrap}
-.log li{display:grid;grid-template-columns:max-content 10px minmax(0,1fr);gap:10px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-.log time{color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.log i{width:8px;height:8px;border-radius:50%;background:var(--teal);align-self:center}
-.log .ok i{background:var(--plum)}
-.log .warn i{background:var(--warn)}
-.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:-2px 0 8px}
-.key span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:var(--teal)}
-.key .k2::before{background:var(--plum)}
-.key .k3::before{background:var(--warn)}
-@media(max-width:760px){.top .in{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){main.band{grid-template-columns:minmax(0,1fr)}.phonecol{max-width:420px;width:100%;margin:0 auto}}
-@media(max-width:600px){.rgrid{grid-template-columns:minmax(0,1fr)}.top .in{grid-template-columns:minmax(0,1fr)}.phone{height:600px}.two{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:12px}}
+.solid{height:44px;border-radius:10px;border:0;background:#fff;color:#5b2450;padding:0 18px;font-weight:700}
+.solid:hover{filter:brightness(.96)}
+/* comparison */
+.cmp{padding-block:clamp(24px,3vw,40px)}
+.cmp h2{font-size:clamp(28px,3vw,36px)}
+.msgq{margin:14px 0 18px;max-width:860px;padding:12px 16px;border-radius:4px 16px 16px 16px;background:var(--chat);border:1px solid var(--line);font-size:17px}
+.msgq p{margin:6px 0 0}
+.cmp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+.cc{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
+.cc h3{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:17px;color:var(--ink);font-weight:700}
+.cc h3 svg{width:22px;height:22px;flex:none}
+.cc.bot h3 svg{color:var(--mute)}
+.cc.agent h3 svg{color:var(--teal)}
+.cb{padding:12px 14px;border-radius:14px;font-size:15px}
+.cb p{margin:0 0 8px}.cb p:last-child{margin:0}
+.cc.bot .cb{background:light-dark(#f1f0f0,#262326);color:var(--mute)}
+.cc.agent{border-color:var(--plum)}
+.cc.agent .cb{background:var(--blush)}
+.verdict{margin:10px 0 0;font-size:14px;color:var(--warn);font-weight:600}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:15px}
+.checks li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;align-items:start}
+.checks li::before{content:"✓";width:20px;height:20px;border-radius:50%;border:2px solid var(--teal);color:var(--teal);display:grid;place-items:center;font-size:11px;font-weight:700;margin-top:2px}
+.go{margin-top:14px;min-height:44px;border:0;border-radius:10px;background:var(--plum);color:var(--bg);font-weight:700;padding:0 18px;width:100%}
+.go:hover{filter:brightness(1.08)}
+/* architecture */
+.arch{padding-bottom:18px}
+.arch details{border:1px solid var(--line);border-radius:18px;padding:8px 16px 14px;background:var(--panel)}
+.arch summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;min-height:44px;padding-top:8px}
+.arch summary::-webkit-details-marker{display:none}
+.arch summary h2{font-size:26px}
+.arch summary small{font-size:13px;color:var(--mute)}
+.arch summary::after{content:"Hide";margin-left:auto;font-size:13px;font-weight:600;color:var(--plum)}
+.arch details:not([open]) summary::after{content:"Show"}
+.flow{display:grid;grid-template-columns:minmax(0,.9fr) 16px minmax(0,1fr) 16px minmax(0,2fr) 16px minmax(0,1.3fr) 16px minmax(0,.95fr);gap:0 6px;margin-top:6px}
+.arr{display:grid;place-items:center;color:var(--mute);font-weight:700}
+.arr::before{content:"→"}
+.node{border:1px solid var(--line);border-radius:12px;padding:9px 11px;background:var(--bg);transition:box-shadow .3s,border-color .3s,background .3s}
+.node b{display:block;font-size:14px;line-height:1.3}
+.node span{display:block;font-size:13px;color:var(--mute);line-height:1.4;margin-top:2px}
+.node.orch{background:var(--band);border-color:var(--band);color:#fff}
+.node.orch b{color:#f2cf86}
+.node.orch span{color:#ecd2e3}
+.agents{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.agents .node{border-left:4px solid var(--c)}
+.node.gov{border-color:color-mix(in srgb,var(--teal) 55%,var(--line));background:color-mix(in srgb,var(--teal) 7%,var(--bg))}
+.node.on{border-color:var(--c,var(--plum));box-shadow:0 0 0 3px color-mix(in srgb,var(--c,var(--plum)) 32%,transparent);background:color-mix(in srgb,var(--c,var(--plum)) 11%,var(--bg))}
+.node.orch.on{box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 60%,transparent);background:var(--band)}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chips i{font-style:normal;font-size:13px;padding:0 7px;border-radius:6px;border:1px solid var(--line);background:var(--panel);transition:background .3s,color .3s}
+.chips i.on{background:var(--teal);border-color:var(--teal);color:var(--bg);font-weight:600}
+.afoot{margin:10px 2px 0;font-size:13px;color:var(--mute)}
+@media(max-width:1100px){.flow{grid-template-columns:minmax(0,1fr);gap:4px}.arr{height:16px}.arr::before{content:"↓"}}
+/* workflow picker */
+.scen{background:var(--panel);border-block:1px solid var(--line);padding-block:12px}
+.scen .wrap{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.sc{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 10px;display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;align-items:center;min-height:56px}
+.sc:hover{border-color:var(--plum)}
+.sc[aria-pressed=true]{border-color:var(--plum);box-shadow:inset 0 0 0 1px var(--plum);background:var(--blush)}
+.sc .n{width:26px;height:26px;border-radius:50%;background:var(--plum);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+.sc.done .n{background:var(--teal)}
+.sc b{font-size:14px;line-height:1.3}
+@media(max-width:1180px){.scen .wrap{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(168px,1fr);overflow-x:auto;padding-bottom:4px}}
+/* status */
+.status{position:sticky;top:0;z-index:5;background:var(--bg);padding-block:10px}
+#status{display:flex;gap:12px;align-items:center;flex-wrap:wrap;min-height:48px;padding:8px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--line);font-size:15px}
+#status.turn{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:600}
+#status button{min-height:36px;border-radius:9px;border:1px solid currentColor;background:none;padding:0 12px;font-weight:600}
+/* panes */
+main.grid{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr) minmax(0,340px);gap:18px;align-items:start;padding-bottom:28px}
+.panel{border:1px solid var(--line);border-radius:18px;padding:16px;background:var(--bg)}
+/* inbox */
+.threads{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;scrollbar-width:thin}
+.tc{flex:none;display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:4px 12px 4px 4px;background:var(--bg);font-size:14px;min-height:40px;position:relative}
+.tc[aria-selected=true]{border-color:var(--plum);background:var(--blush)}
+.tc.unread::after{content:"";position:absolute;top:2px;right:2px;width:9px;height:9px;border-radius:50%;background:var(--warn)}
+.av{width:30px;height:30px;border-radius:50%;background:var(--plum);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.thread{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--chat)}
+.th-head{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;background:var(--bg);border-bottom:1px solid var(--line);min-height:58px;flex-wrap:wrap}
+.th-head b{display:block;font-size:15px;line-height:1.25}
+.th-head b span{font-weight:500;color:var(--mute)}
+.chs{display:flex;gap:4px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.badge{font-size:13px;padding:0 8px;border-radius:999px;border:1px solid currentColor;line-height:1.6;white-space:nowrap;display:inline-block}
+.badge.ig{color:light-dark(#b0306f,#f08ac0)}.badge.wa{color:light-dark(#11804a,#5fd690)}.badge.web{color:var(--slate)}.badge.ph{color:var(--blue)}
+.tag{font-size:13px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--blush);color:var(--plum);white-space:nowrap}
+.tag.urgent{background:var(--warn);color:#fff}
+.msgs{height:480px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.m{max-width:86%;padding:7px 10px 5px;border-radius:13px;font-size:14.5px;line-height:1.42;background:var(--bub);box-shadow:0 1px 0 #0000000d}
+.m p{margin:0 0 6px}.m p:last-of-type{margin-bottom:0}
+.m ul{margin:4px 0 6px;padding-left:18px}
+.m.pt{align-self:flex-start;border-top-left-radius:4px}
+.m.kate{align-self:flex-end;background:var(--blush);border-top-right-radius:4px}
+.m.staff{align-self:flex-end;background:color-mix(in srgb,var(--teal) 16%,var(--bub));border-top-right-radius:4px}
+.m .who{display:block;font-size:13px;font-weight:700;color:var(--plum)}
+.m.staff .who{color:var(--teal)}
+.m time{display:block;text-align:right;font-size:13px;color:var(--mute)}
+.m.note{align-self:center;background:none;box-shadow:none;border:1px dashed var(--line);color:var(--mute);font-size:13px;text-align:center;max-width:94%}
+.m.typing{display:flex;gap:4px;padding:11px 12px}
+.m.typing i{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:dot 1s infinite}
+.m.typing i:nth-child(2){animation-delay:.15s}.m.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.25}30%{opacity:1}}
+.pay{display:grid;gap:2px;margin:6px 0 2px;padding:8px 10px;border-radius:10px;background:var(--bub);border:1px solid var(--line)}
+.pay span{font-size:13px;color:var(--mute)}
+.pay i{font-style:normal;justify-self:start;margin-top:4px;padding:3px 10px;border-radius:8px;background:var(--plum);color:var(--bg);font-weight:700;font-size:13px}
+.file{display:inline-flex;gap:6px;align-items:center;margin-top:4px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bub);font-size:13px}
+.file i{font-style:normal;font-weight:700;color:var(--warn)}
+.photo{display:block;width:170px;max-width:100%;height:auto;border-radius:8px;margin-bottom:4px}
+.empty{color:var(--mute);font-size:14px;text-align:center;margin:auto;max-width:30ch}
+.pnote{font-size:13px;color:var(--mute);margin:8px 2px 0}
+/* work log */
+.feedlist{list-style:none;margin:0;padding:0 6px 0 0;display:flex;flex-direction:column;gap:10px;height:624px;overflow-y:auto}
+.card{border:1px solid var(--line);border-left:4px solid var(--c,var(--line));border-radius:12px;padding:10px 12px;background:var(--bg)}
+.card.asking{border-color:var(--plum);border-left-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--plum) 22%,transparent)}
+.card.urgent{border-color:var(--warn);border-left-color:var(--warn);background:color-mix(in srgb,var(--warn) 7%,var(--bg))}
+.c-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.ag{font-weight:700;color:var(--c)}
+.c-top time{color:var(--mute)}
+.pill{margin-left:auto;font-size:13px;font-weight:600;padding:1px 9px;border-radius:999px;white-space:nowrap}
+.pill.done{background:color-mix(in srgb,var(--teal) 14%,var(--bg));color:var(--teal)}
+.pill.asking{background:var(--plum);color:var(--bg)}
+.pill.urgent{background:var(--warn);color:#fff}
+.pill.alert{background:color-mix(in srgb,var(--gold) 16%,var(--bg));color:var(--gold)}
+.card .t{display:block;font-size:15px;margin:4px 0 2px}
+.card p{margin:0;font-size:14px;color:var(--mute)}
+.used{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.used span{font-size:13px;padding:0 8px;border-radius:6px;background:var(--panel);border:1px solid var(--line)}
+.ex{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--blush);font-size:14px}
+.ex small{display:block;font-size:13px;color:var(--mute);margin-bottom:2px}
+.ex ol{margin:2px 0 0;padding-left:20px}
+.mt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:5px 0;border-top:1px solid color-mix(in srgb,var(--plum) 18%,transparent)}
+.mt b{text-align:right}
+.mt small{grid-column:1/-1;margin:0}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts button{min-height:44px;border-radius:10px;border:0;background:var(--plum);color:var(--bg);font-weight:700;padding:0 16px}
+.card.urgent .acts button{background:var(--warn);color:#fff}
+.divider{font-size:13px;font-weight:700;color:var(--plum);text-transform:uppercase;letter-spacing:.06em;padding:4px 2px 0}
+.fnote{font-size:14px;color:var(--mute);padding:4px 2px}
+/* clinic */
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.k{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--panel)}
+.k b{display:block;font-size:22px;line-height:1.25}
+.k span{font-size:13px;color:var(--mute)}
+.k.bump{animation:bump 1.2s}
+@keyframes bump{0%{background:color-mix(in srgb,var(--teal) 25%,var(--panel))}100%{background:var(--panel)}}
+.r{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;font-size:14px;margin-bottom:9px}
+.r small{font-size:13px;color:var(--mute)}
+.track{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.fill{height:100%;background:var(--teal);transition:width .8s}
+.fill.short{background:var(--warn)}
+.r .exp{grid-column:1/-1;font-size:13px;color:var(--gold);font-weight:600}
+.wl{margin:0;padding-left:20px;font-size:14px}
+.wl li{margin-bottom:6px}
+.wl span{display:block;font-size:13px;color:var(--mute)}
+.wl .gone{color:var(--mute);text-decoration:line-through}
+.sample{font-size:13px;color:var(--mute);margin:14px 0 0}
+footer{padding:20px max(3vw,16px) 28px;font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+footer a{color:var(--plum)}
+@media(max-width:1180px){main.grid{grid-template-columns:minmax(0,370px) minmax(0,1fr)}.clinic{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}.clinic>h2,.clinic>.sub,.clinic>.sample{grid-column:1/-1}}
+@media(max-width:980px){.cmp-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.top .wrap{grid-template-columns:minmax(0,1fr)}main.grid{grid-template-columns:minmax(0,1fr)}.clinic{grid-template-columns:repeat(2,minmax(0,1fr))}.msgs{height:420px}.feedlist{height:500px}}
+@media(max-width:560px){.clinic{display:block}}
+@media(prefers-reduced-motion:reduce){.m.typing i,.k.bump{animation:none}.fill,.node,.chips i{transition:none}}
 </style>
 </head>
 <body>
 <header class="band top">
-  <div class="in">
+  <div class="wrap">
     <div>
-      <h1>AI patient assistant demo</h1>
-      <p>A patient messages the clinic late at night. Tap the replies or type your own question to see the assistant answer, book, take a deposit and follow up. The clinic view shows what happens behind the scenes.</p>
-      <small>Sample clinic, prices, doctor and patient. Nothing is sent to WhatsApp, a calendar or a payment provider.</small>
+      <p class="eyebrow">Live demo · AI agents for aesthetic clinics</p>
+      <h1>Chatbots answer messages. Kate runs the clinic’s workflows.</h1>
+      <p class="lead">Patients talk to one AI concierge, Kate. Behind her, four agents handle enquiries, bookings, patient care and operations: from a late-night enquiry to notes for the doctor to sign, aftercare, stock and early warnings for management. People approve what matters, and every clinical decision stays with doctors and nurses.</p>
+      <small>Fictional clinic, patients and figures, for demonstration only.</small>
     </div>
     <div class="ctl">
-      <label for="clinic">Clinic name<input id="clinic" value="Petal Aesthetic Clinic" autocomplete="off" maxlength="40"></label>
-      <button class="ghost" id="reset" type="button">Start over</button>
+      <label>Clinic name<input id="clinic" value="Petal Aesthetic Clinic" maxlength="40" autocomplete="off"></label>
+      <button class="ghost" id="speed" type="button" aria-pressed="false">Speed: normal</button>
+      <button class="solid" id="runAll" type="button">Play all 8</button>
     </div>
   </div>
 </header>
 
-<main class="band">
-  <section class="phonecol" aria-label="Patient's phone">
-    <div class="phone">
-      <div class="ph-top"><div class="av" id="av">P</div><div><b id="cname">Petal Aesthetic Clinic</b><span>AI assistant · replies 24/7</span></div></div>
-      <div class="feed" id="feed" aria-live="polite"></div>
-      <div class="chips" id="chips"></div>
-      <form class="bar" id="bar">
-        <input id="msg" placeholder="Type a message" autocomplete="off" aria-label="Message">
-        <button class="send" aria-label="Send"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10l12.6 2-12.6 2z"/></svg></button>
-      </form>
-      <div class="sheet" id="sheet" hidden>
-        <form id="intake">
-          <h3>Pre-visit form</h3>
-          <div class="q">Are you pregnant or breastfeeding?<div class="yn"><label><input type="radio" name="q1" value="y">Yes</label><label><input type="radio" name="q1" value="n" checked>No</label></div></div>
-          <div class="q">Any allergies to medicines?<div class="yn"><label><input type="radio" name="q2" value="y">Yes</label><label><input type="radio" name="q2" value="n" checked>No</label></div></div>
-          <div class="q">Toxin injections in the last 3 months?<div class="yn"><label><input type="radio" name="q3" value="y">Yes</label><label><input type="radio" name="q3" value="n" checked>No</label></div></div>
-          <label class="ck"><input type="checkbox" id="consent">Send me news and offers from the clinic (optional)</label>
-          <button class="pri" type="submit">Submit form</button>
-        </form>
-      </div>
+<section class="band cmp" aria-labelledby="cmpH">
+  <div class="wrap">
+    <h2 id="cmpH">One message at 11:30 pm, two very different answers</h2>
+    <div class="msgq"><span class="badge wa">WhatsApp · 11:30 pm · clinic closed</span><p>“I’m concerned about my pigmentation. I have an important wedding in three weeks. How much does laser treatment cost, and can I come this Saturday?”</p></div>
+    <div class="cmp-grid">
+      <article class="cc bot">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 7V4"/><circle cx="9" cy="13" r="1.2" fill="currentColor"/><circle cx="15" cy="13" r="1.2" fill="currentColor"/></svg>Traditional chatbot</h3>
+        <div class="cb"><p>Thank you for your enquiry. We offer several pigmentation treatments. Please visit our website for more information or contact our clinic during operating hours.</p></div>
+        <p class="verdict">The patient has to do something else. The enquiry may be lost to a competitor.</p>
+      </article>
+      <article class="cc agent">
+        <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M11 3l1.8 5.2L18 10l-5.2 1.8L11 17l-1.8-5.2L4 10l5.2-1.8z"/><circle cx="19" cy="5" r="1.6"/></svg>Kate, AI agent</h3>
+        <div class="cb"><p>Thank you for reaching out. I understand your wedding is in three weeks, so recovery time is an important consideration. Our doctor will need to assess your pigmentation and determine whether laser treatment is appropriate before recommending a procedure.</p><p>We have consultation appointments available this Saturday at 10:30 am and 2:00 pm. Would either timing work for you? I can also share our approved consultation fees.</p></div>
+      </article>
+      <article class="cc behind">
+        <h3>Behind the scenes, Kate’s agents</h3>
+        <ul class="checks">
+          <li>Retrieve approved treatment information and pricing</li>
+          <li>Check the clinic’s live appointment system</li>
+          <li>Reserve the chosen consultation slot once the patient confirms</li>
+          <li>Send a secure registration and payment link</li>
+          <li>Update the clinic’s CRM</li>
+          <li>Schedule an appointment reminder</li>
+          <li>Prepare a summary for the attending doctor</li>
+        </ul>
+        <button class="go" id="watch1" type="button">Watch Kate handle it live</button>
+      </article>
     </div>
-    <div class="skip">
-      <h2>Skip ahead in time</h2>
-      <p>See the messages the system sends later on its own, and the owner’s morning report.</p>
-      <div class="sk">
-        <button type="button" data-skip="remind"><b>Day before visit</b>Appointment reminder</button>
-        <button type="button" data-skip="follow"><b>After the consult</b>Doctor-approved follow-up</button>
-        <button type="button" data-skip="rebook"><b>14 weeks later</b>Top-up reminder</button>
-        <button type="button" data-skip="promo"><b>A month later</b>Promotion, if allowed</button>
-        <button type="button" class="wide" data-skip="report"><b>Next morning, 8 am</b>The owner’s morning report</button>
+  </div>
+</section>
+
+<section class="band arch" aria-label="How Kate is organised">
+  <div class="wrap">
+    <details open id="archD">
+      <summary><h2>How Kate is organised</h2><small>The agent at work lights up as the demo plays.</small></summary>
+      <div class="flow">
+        <div class="node"><b>Channels</b><span>WhatsApp · Instagram · Facebook · website · phone</span></div>
+        <div class="arr" aria-hidden="true"></div>
+        <div class="node orch" data-a="kate"><b>Kate, the orchestrator</b><span>Context · reasoning · planning · routing</span></div>
+        <div class="arr" aria-hidden="true"></div>
+        <div class="agents">
+          <div class="node" data-a="concierge" style="--c:var(--plum)"><b>Concierge agent</b><span>Enquiries and engagement</span></div>
+          <div class="node" data-a="booking" style="--c:var(--teal)"><b>Booking agent</b><span>Scheduling and resources</span></div>
+          <div class="node" data-a="care" style="--c:var(--blue)"><b>Patient care agent</b><span>Records, follow-ups and escalation</span></div>
+          <div class="node" data-a="ops" style="--c:var(--slate)"><b>Operations agent</b><span>Inventory and analytics</span></div>
+        </div>
+        <div class="arr" aria-hidden="true"></div>
+        <div class="node"><b>Connected clinic systems</b><div class="chips"><i data-s="crm">CRM</i><i data-s="records">Patient records</i><i data-s="calendar">Calendar</i><i data-s="payments">Payments</i><i data-s="inventory">Inventory</i></div></div>
+        <div class="arr" aria-hidden="true"></div>
+        <div class="node gov" data-a="people"><b>People in charge</b><span>Doctors · therapists · nurses · management</span></div>
       </div>
+      <p class="afoot">Conceptual architecture. Clinical governance, access controls and audit logging apply across all agents and connected systems.</p>
+    </details>
+  </div>
+</section>
+
+<nav class="band scen" aria-label="Workflows" id="demo"><div class="wrap" id="scenarios"></div></nav>
+<div class="band status"><div class="wrap" id="status" aria-live="polite"></div></div>
+
+<main class="band wrap grid">
+  <section class="panel" aria-label="Conversations">
+    <h2>Conversations</h2>
+    <p class="sub">The clinic’s shared inbox, across every channel.</p>
+    <div class="threads" id="threads" role="tablist" aria-label="Patients"></div>
+    <div class="thread">
+      <div class="th-head" id="thHead"></div>
+      <div class="msgs" id="msgs" role="log" aria-live="polite"></div>
     </div>
+    <p class="pnote">Patients talk to Kate. Staff can step into any chat at any time.</p>
   </section>
 
-  <section class="ops" aria-label="Clinic view">
-    <h2>Clinic view</h2>
-    <p>Everything the assistant does is tracked here for the clinic team.</p>
-    <div class="report" id="report" hidden aria-live="polite"></div>
-    <div class="kpis">
-      <div class="kpi"><span>First reply</span><b>38 sec</b><span>while the clinic was closed</span></div>
-      <div class="kpi"><span>Lead source</span><b>Instagram ad</b><span>“Jawline Dec” campaign</span></div>
-      <div class="kpi st"><span>Status</span><b id="status">New enquiry</b><span>Rachel T. (sample patient)</span></div>
-    </div>
-    <ol class="pipe" id="pipe"></ol>
-    <div class="two">
-      <div><h3>Needs a person</h3><div class="hand" id="hand"></div></div>
-      <div><h3>Scheduled messages</h3><ul class="qu" id="queue"></ul></div>
-    </div>
-    <h3>Activity</h3>
-    <div class="key"><span>Assistant</span><span class="k2">Booking and payments</span><span class="k3">Staff or compliance</span></div>
-    <ul class="log" id="log"></ul>
+  <section class="panel" aria-label="Agents’ work">
+    <h2>The agents’ work, step by step</h2>
+    <p class="sub">Every action, which agent did it, the system it used, and why.</p>
+    <ol class="feedlist" id="feed" aria-live="polite"></ol>
   </section>
+
+  <aside class="panel clinic" aria-label="Clinic this week">
+    <h2>Clinic this week</h2>
+    <p class="sub">Updates as the agents work.</p>
+    <div><div class="kpis" id="kpis"></div></div>
+    <div><h3>Doctors, rooms and machines (booked)</h3><div id="res"></div></div>
+    <div><h3>Waiting list</h3><ol class="wl" id="wl"></ol></div>
+    <div><h3>Stock vs booked procedures, next 14 days</h3><div id="stock"></div></div>
+    <p class="sample">All figures are sample data.</p>
+  </aside>
 </main>
+
+<footer><div class="wrap"><span>A demo by <a href="https://keitgh.github.io/clinic-ai-concierge/">Clinic AI Concierge</a>. In a real clinic, the agents connect to the clinic’s own booking, payment, records and inventory systems.</span><span>Fictional clinic and patients.</span></div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const SLOTS=['Thu, 2:00 pm','Fri, 11:30 am','Sat, 10:00 am'];
-const TX=['Tue, 3:00 pm','Wed, 6:30 pm','Sat, 11:00 am'];
-const STEPS=['Enquiry','Booked','Deposit','Form','Reminded','Followed up','Rebooked'];
-const C={book:{label:'Book a consult',go:'book'},down:{label:'Is there downtime?',go:'downtime'},human:{label:'Talk to a person',go:'human'},price:{label:'Prices',go:'price'}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let clinic="Petal Aesthetic Clinic";
+const CK='<span class="ck"></span>';
+const fillCk=root=>root.querySelectorAll(".ck").forEach(e=>{e.textContent=clinic});
+
+/* agents, channels, systems */
+const AG={kate:["Kate · orchestrator","var(--gold)"],concierge:["Concierge agent","var(--plum)"],booking:["Booking agent","var(--teal)"],care:["Patient care agent","var(--blue)"],ops:["Operations agent","var(--slate)"]};
+const CH={Instagram:"ig",WhatsApp:"wa",Website:"web",Phone:"ph"};
+const SYS={"CRM":"crm","Patient records":"records","Photo store":"records","Calendar":"calendar","Payments":"payments","Inventory":"inventory"};
+
+/* sample photos: simple shapes, no real faces */
+const photo=ok=>ok
+ ?`<svg class="photo" viewBox="0 0 170 120" role="img" aria-label="Clear sample photo of a cheek in daylight"><rect width="170" height="120" rx="8" fill="#efe6dc"/><ellipse cx="85" cy="66" rx="50" ry="60" fill="#dcb79d"/><g fill="#a67a5d" opacity=".7"><ellipse cx="60" cy="70" rx="7" ry="5"/><ellipse cx="71" cy="81" rx="5" ry="4"/><ellipse cx="55" cy="85" rx="4" ry="3"/><ellipse cx="110" cy="72" rx="6" ry="4"/><ellipse cx="117" cy="83" rx="4" ry="3"/></g></svg>`
+ :`<svg class="photo" viewBox="0 0 170 120" role="img" aria-label="Dark, blurry sample photo"><rect width="170" height="120" rx="8" fill="#1f1a1c"/><ellipse cx="100" cy="76" rx="60" ry="68" fill="#3b3134" opacity=".4"/><ellipse cx="100" cy="76" rx="50" ry="58" fill="#3b3134" opacity=".8"/></svg>`;
+
+/* state */
 let S;
+function fresh(){return{
+ threads:{},order:[],active:null,log:[],restock:"none",flagged:false,
+ kpi:{enquiries:21,bookings:6,paid:300,refilled:0,escalations:0,sent:0,notes:0,alerts:0,channels:{Instagram:9,WhatsApp:8,Website:3,Phone:1}},
+ res:[{name:"Dr Lim",where:"Central",pct:76},{name:"Dr Tan",where:"East",pct:64},{name:"Therapist Mei",where:"Central",pct:71},{name:"Treatment room E2",where:"East",pct:70},{name:"Pico laser",where:"Central",pct:63}],
+ wl:[{name:"Priya S.",want:"Pico laser",when:"weekday afternoons, Central",gone:false},{name:"Farah A.",want:"Consultation",when:"Saturday afternoons, East",gone:false},{name:"Jun Wei L.",want:"Skin booster",when:"evenings, Central",gone:false}],
+ stock:[{name:"Filler",unit:"syringes",have:12,need:18,order:0},{name:"Toxin",unit:"vials",have:9,need:7,order:0},{name:"Skin booster",unit:"vials",have:8,need:3,order:0,exp:false},{name:"Numbing cream",unit:"tubes",have:6,need:5,order:0}]
+};}
+let prevK={};
 
-const clinic=()=>$('clinic').value.trim()||'Petal Aesthetic Clinic';
-const tx=t=>String(t).split('{c}').join(clinic());
-const fmt=m=>{const h=Math.floor(m/60)%24,mm=m%60;return `${h%12||12}:${String(mm).padStart(2,'0')} ${h<12?'am':'pm'}`};
-const clock=()=>fmt(S.min);
-const wait=ms=>new Promise(r=>setTimeout(r,RM?60:ms));
-const log=(text,k='ai')=>S.log.unshift({t:clock(),text,k});
-const done=s=>S.done.add(s);
-const dq=k=>{S.queue=S.queue.filter(q=>q.k!==k)};
-const enq=(k,text,when)=>{if(!S.queue.some(q=>q.k===k))S.queue.push({k,text,when})};
-const ctx=()=>S.paid?`Booked for ${S.slot}.`:'Not booked yet. Came from the Instagram ad.';
-const handoff=(reason,sum)=>{S.hand.unshift({t:clock(),reason,sum});log(`Passed to Nurse Joanne: ${reason.toLowerCase()}`,'warn')};
+/* rendering */
+function renderThreads(){
+ $("threads").innerHTML=S.order.map(id=>{const t=S.threads[id];return `<button class="tc${t.unread?" unread":""}" role="tab" type="button" aria-selected="${S.active===id}" data-id="${id}"><span class="av">${esc(t.name[0])}</span>${esc(t.name)}</button>`}).join("");
+}
+function renderThread(){
+ const t=S.threads[S.active];
+ if(!t){$("thHead").innerHTML=`<div><b>No conversation open</b><div class="chs">Pick a workflow to start</div></div>`;$("msgs").innerHTML=`<p class="empty">Pick a workflow above, or play all eight, to watch Kate and her agents work.</p>`;return}
+ const chs=t.channels.map(c=>`<span class="badge ${CH[c]}">${c}</span>`).join(" → ");
+ $("thHead").innerHTML=`<div><b>${esc(t.name)}${t.role?` <span>· ${esc(t.role)}</span>`:""}</b><div class="chs">${chs}</div></div>${t.tag?`<span class="tag${t.urgent?" urgent":""}">${esc(t.tag)}</span>`:""}`;
+ const box=$("msgs");
+ box.innerHTML=t.msgs.map(m=>{
+  if(m.from==="typing")return `<div class="m kate typing" aria-label="Kate is typing"><i></i><i></i><i></i></div>`;
+  if(m.from==="note")return `<div class="m note">${m.html}</div>`;
+  const who=m.from==="kate"?`<span class="who">Kate · AI concierge</span>`:m.by?`<span class="who">${esc(m.by)}</span>`:"";
+  return `<div class="m ${m.from}">${who}${m.html}${m.time?`<time>${m.time}</time>`:""}</div>`;
+ }).join("");
+ fillCk(box);box.scrollTop=box.scrollHeight;
+}
+function renderClinic(){
+ const k=S.kpi;
+ const K=[["enquiries",k.enquiries,"Enquiries"],["bookings",k.bookings,"Bookings"],["paid","S$"+k.paid,"Paid in advance"],["refilled",k.refilled,"Cancelled slots refilled"],["escalations",k.escalations,"Urgent escalations"],["sent",k.sent,"Care reminders sent"],["notes",k.notes,"Notes signed by doctors"],["alerts",k.alerts,"Early warnings to managers"]];
+ $("kpis").innerHTML=K.map(([id,v,l])=>`<div class="k${prevK[id]!==undefined&&prevK[id]!==v?" bump":""}"><b>${v}</b><span>${l}</span></div>`).join("");
+ prevK=Object.fromEntries(K.map(([id,v])=>[id,v]));
+ $("res").innerHTML=S.res.map(r=>`<div class="r"><span>${esc(r.name)} <small>${esc(r.where)}</small></span><b>${r.pct}%</b><div class="track"><div class="fill" style="width:${r.pct}%"></div></div></div>`).join("");
+ $("wl").innerHTML=S.wl.map(w=>`<li class="${w.gone?"gone":""}">${esc(w.name)}: ${esc(w.want)}<span>${w.gone?"Booked from the waiting list":esc(w.when)}</span></li>`).join("");
+ $("stock").innerHTML=S.stock.map(s=>{const short=s.have+s.order<s.need;const pct=Math.min(100,Math.round(s.have/Math.max(s.need,1)*100));
+  return `<div class="r"><span>${esc(s.name)} <small>${s.unit}</small></span><b>${s.have}${s.order?` + ${s.order} ordered`:""} / ${s.need} needed</b><div class="track"><div class="fill${short?" short":""}" style="width:${pct}%"></div></div>${s.exp?`<span class="exp">${s.have} expire in 21 days, ${s.need} booked</span>`:""}</div>`}).join("");
+}
+function renderAll(){renderThreads();renderThread();renderClinic()}
 
-function render(){
-  const n=clinic();
-  $('cname').textContent=n;$('av').textContent=n[0].toUpperCase();
-  const f=$('feed');
-  f.innerHTML=S.feed.map(m=>{
-    if(m.who==='div')return `<div class="div">${esc(m.text)}</div>`;
-    if(m.who==='sys')return `<div class="sys">${esc(tx(m.text))}</div>`;
-    if(m.card==='pay')return `<div class="card"><b>Deposit: S$50</b><span>Secure payment link (demo)</span><button data-act="pay" ${S.paid?'disabled':''}>${S.paid?'Paid':'Pay S$50'}</button></div>`;
-    if(m.card==='form')return `<div class="card"><b>Pre-visit form</b><span>3 questions · about 1 minute</span><button data-act="form" ${S.form?'disabled':''}>${S.form?'Completed':'Fill in form'}</button></div>`;
-    return `<div class="b ${m.who}"><p>${esc(tx(m.text))}</p><time>${esc(m.time)}</time></div>`;
-  }).join('')+(S.typing?'<div class="b bot typing" aria-label="Typing"><i></i><i></i><i></i></div>':'');
-  f.scrollTop=f.scrollHeight;
-  $('chips').innerHTML=S.chips.map((c,i)=>`<button class="chip" data-i="${i}" ${S.busy?'disabled':''}>${esc(c.label)}</button>`).join('');
-  $('status').textContent=S.status;
-  $('pipe').innerHTML=STEPS.map(s=>`<li class="${S.done.has(s)?'on':''}">${s}</li>`).join('');
-  $('hand').innerHTML=S.hand.length?S.hand.map(h=>`<div class="ho"><header><span>${esc(h.reason)}</span><time>${esc(h.t)}</time></header><p>${esc(tx(h.sum))}</p></div>`).join(''):'<div class="empty">Nothing yet. Try asking a medical question, like “Is it safe if I’m breastfeeding?”</div>';
-  $('queue').innerHTML=S.queue.length?S.queue.map(q=>`<li>${esc(q.text)}<span>${esc(q.when)}</span></li>`).join(''):'<li class="empty" style="display:block">Nothing scheduled yet. Book a slot to see reminders appear.</li>';
-  $('log').innerHTML=S.log.map(l=>`<li class="${l.k}"><time>${esc(l.t)}</time><i></i><span>${esc(tx(l.text))}</span></li>`).join('');
+/* architecture lights */
+function light(ag,used){
+ document.querySelectorAll(".flow [data-a]").forEach(n=>{if(n.dataset.a!=="people")n.classList.toggle("on",n.dataset.a===ag)});
+ const keys=new Set((used||[]).map(s=>SYS[s]).filter(Boolean));
+ document.querySelectorAll(".flow [data-s]").forEach(n=>n.classList.toggle("on",keys.has(n.dataset.s)));
+}
+function people(on,urgent){const n=document.querySelector('.flow [data-a="people"]');n.classList.toggle("on",on);n.style.setProperty("--c",urgent?"var(--warn)":"var(--plum)")}
+
+/* status bar */
+function setStatus(text,opts={}){
+ const el=$("status");el.className=opts.turn?"turn":"";
+ el.innerHTML=`<span>${text}</span>`;
+ if(opts.show){const b=document.createElement("button");b.type="button";b.textContent="Show me";b.onclick=()=>{opts.show.scrollIntoView({behavior:"smooth",block:"center"});const btn=opts.show.querySelector(".acts button");if(btn)btn.focus({preventScroll:true})};el.append(b)}
+ if(opts.next){const b=document.createElement("button");b.type="button";b.textContent=opts.next[0];b.onclick=opts.next[1];el.append(b)}
 }
 
-async function bot(msgs,chips=[]){
-  S.busy=true;S.chips=[];render();
-  for(const m of msgs){
-    S.typing=true;render();
-    await wait(600+Math.min(900,(m.text||'').length*9));
-    S.typing=false;S.feed.push({who:'bot',...m,time:clock()});render();
-  }
-  S.busy=false;S.chips=chips;render();
+/* work log */
+const PILL={done:"Done",asking:"Waiting for you",urgent:"Urgent",alert:"Heads-up"};
+let instant=false;
+function addCard(o){
+ const a=AG[o.ag],st=o.st||"done",li=document.createElement("li");
+ li.className="card"+(st==="urgent"?" urgent":"");li.style.setProperty("--c",a[1]);
+ li.innerHTML=`<div class="c-top"><span class="ag">${a[0]}</span><time>${o.time}</time><span class="pill ${st}">${PILL[st]}</span></div><b class="t">${o.t}</b><p>${o.why}</p>${o.ex?`<div class="ex">${o.ex}</div>`:""}${o.used?`<div class="used">${o.used.map(s=>`<span>${s}</span>`).join("")}</div>`:""}`;
+ fillCk(li);$("feed").append(li);scrollFeed();
+ if(!instant)light(o.ag,o.used);
+ return li;
 }
-function pt(text){S.min+=1;S.feed.push({who:'pt',text,time:clock()});render()}
-const divider=(text,min)=>{S.min=min;S.feed.push({who:'div',text})};
+function feedLine(html,cls){const li=document.createElement("li");li.className=cls;li.innerHTML=html;$("feed").append(li);scrollFeed()}
+function scrollFeed(){const f=$("feed");f.scrollTop=f.scrollHeight}
+function setPill(el,st,txt){const p=el.querySelector(".pill");p.className="pill "+st;p.textContent=txt;el.classList.toggle("asking",st==="asking");el.classList.toggle("urgent",st==="urgent")}
 
-function intent(text){
-  const t=text.toLowerCase().trim();
-  if(t==='1'&&S.done.has('Reminded'))return 'confirm';
-  if(t==='2'&&S.done.has('Reminded'))return 'resched';
-  if(/^stop\b/.test(t))return 'stop';
-  if(/pregnan|breastfeed|safe|allerg|side effect|pain|hurt|medic|condition|risk|bruis|swell|infect|lump/.test(t))return 'medical';
-  if(/discount|promo|cheaper|offer|deal/.test(t))return 'discount';
-  if(/book|appointment|slot|availab|schedule|consult/.test(t))return 'book';
-  if(/price|cost|how much|\$|fee|expensive/.test(t))return 'price';
-  if(/downtime|recover|how long|last|result/.test(t))return 'downtime';
-  if(/hour|open|close|where|address|locat|park/.test(t))return 'hours';
-  if(/human|person|staff|nurse|doctor|call|speak|talk/.test(t))return 'human';
-  if(/^(hi|hello|hey)\b/.test(t))return 'hello';
-  return 'other';
-}
-
-const slotChips=(list,go)=>list.map(s=>({label:s,go,arg:s}));
-const R={
-  hello:()=>bot([{text:'Hi! Thanks for messaging {c}. I can share prices, answer common questions or book you a consult. What would you like to know?'}],[C.price,C.book,C.human]),
-  price:()=>{log('Answered from the approved price list');return bot([{text:'Jawline slimming with toxin starts from S$450. The doctor confirms the exact dose at your consult.'},{text:'The consult is S$80, and it’s waived if you go ahead with treatment the same day. Would you like to book one?'}],[C.book,C.down,C.human])},
-  downtime:()=>{log('Answered from the doctor-approved FAQ');return bot([{text:'Most people go straight back to work. You may see small marks where the injections went in, which usually settle within an hour.'},{text:'Results show gradually over 2 to 4 weeks. Dr Lim will explain what to expect for you at the consult.'}],[C.book,C.human])},
-  hours:()=>{log('Answered from clinic info');return bot([{text:'We’re open Monday to Saturday, 10 am to 8 pm, at 1 Sample Road, #02-10. There’s parking in the building.'}],[C.book,C.price])},
-  book:()=>{
-    if(S.paid)return bot([{text:`You’re already booked for ${S.slot}. Would you like to change it?`}],[{label:'Change my booking',go:'resched'}]);
-    log('Checked the live calendar: 3 open consult slots');
-    return bot([{text:'Here are the next open consult slots with Dr Lim. Which one suits you?'}],slotChips(SLOTS,'slot'));
+/* engine: each play gets a run id; older runs stop at their next step */
+let RUN=0,speed=1,pending=null;
+const STOP=Symbol("stop");
+const sleep=ms=>instant?Promise.resolve():new Promise(r=>setTimeout(r,ms/speed));
+function ctx(t){
+ const live=()=>{if(t!==RUN)throw STOP};
+ return{
+  wait:async ms=>{await sleep(ms);live()},
+  thread:(id,o)=>{live();if(!S.threads[id]){S.threads[id]={id,msgs:[],channels:[],tag:"",unread:false,...o};S.order.push(id)}else Object.assign(S.threads[id],o);renderThreads();if(S.active===id)renderThread()},
+  open:id=>{live();S.active=id;S.threads[id].unread=false;renderThreads();renderThread()},
+  msg:async(id,from,html,time,extra={})=>{
+   live();const th=S.threads[id];
+   if(from==="kate"&&!instant){th.msgs.push({from:"typing"});if(S.active===id)renderThread();await sleep(700);live();th.msgs.pop()}
+   th.msgs.push({from,html,time,...extra});if(S.active!==id)th.unread=true;
+   renderThreads();if(S.active===id)renderThread();
+   await sleep(from==="pt"?1300:1000);live();
   },
-  slot:s=>{S.slot=s;S.status='Slot on hold';log(`Slot held for 10 minutes: ${s}`);return bot([{text:`Lovely, I’ve held ${s} for you for 10 minutes.`},{text:'A S$50 deposit confirms the booking, and it comes off your bill on the day.'},{card:'pay'}])},
-  resched:()=>bot([{text:'No problem. Here are the other open slots:'}],slotChips(SLOTS.filter(s=>s!==S.slot),'move')),
-  move:s=>{log(`Booking moved from ${S.slot} to ${s}`,'ok');S.slot=s;return bot([{text:`Done, you’re now booked for ${s}. Your deposit carries over.`}])},
-  confirm:()=>{log('Patient confirmed attendance','ok');return bot([{text:'Thank you, see you tomorrow! Please arrive 10 minutes early.'}])},
-  human:()=>{handoff('Asked for a person',`Rachel wants to speak to staff. ${ctx()}`);return bot([{text:'Of course. I’ve asked Nurse Joanne to reply to you here. She can see a summary of our chat, so you won’t need to repeat anything.'}],S.paid?[]:[C.book])},
-  medical:(a,t)=>{handoff('Medical question',`Rachel asked: “${t}” ${ctx()} Assistant did not answer.`);return bot([{text:'That’s a good question for our clinical team, and I’m not able to give medical advice.'},{text:'I’ve passed it to Nurse Joanne with your details so you won’t need to repeat yourself. She’ll reply here during clinic hours (10 am to 8 pm).'}],S.paid?[]:[C.book])},
-  discount:(a,t)=>{handoff('Discount request',`Rachel asked: “${t}” ${ctx()}`);return bot([{text:'I’ll let our team answer that one. I’ve passed your message on and they’ll reply here shortly.'}],[C.book])},
-  other:(a,t)=>{handoff('Question the assistant could not answer',`Rachel asked: “${t}” ${ctx()}`);return bot([{text:'I want to make sure you get the right answer, so I’ve asked our team to reply. Meanwhile, I can share prices or book you a consult.'}],[C.price,C.book])},
-  stop:()=>{S.consent=false;log('Patient opted out of messages (STOP)','warn');dq('promo');return bot([{text:'Done. You won’t get any more reminders or offers from us. Message any time if you need us.'}])},
-  booktx:()=>{log('Checked the live calendar: 3 treatment slots');return bot([{text:'Great! Here are the next treatment slots with Dr Lim:'}],slotChips(TX,'txslot'))},
-  txslot:s=>{S.tx=s;S.status='Treatment booked';dq('f2');enq('rebook','Top-up reminder','14 weeks after treatment');log(`Treatment booked: ${s}`,'ok');return bot([{text:`You’re booked for treatment on ${s}. I’ll send a reminder the day before.`}])},
-  question:()=>{handoff('Question after consult','Rachel has a question about her treatment plan. Consult done, treatment not booked yet.');return bot([{text:'Sure. I’ve asked Nurse Joanne to message you here, and she has your consult notes.'}])},
-  later:()=>{enq('f2','Follow-up 2 of 3','In 7 days');log('Follow-up 2 of 3 scheduled for next week');return bot([{text:'No problem at all. I’ll check in once more next week. Reply STOP any time if you’d rather not hear from us.'}])},
-  rebookYes:()=>bot([{text:'Here are the next open slots with Dr Lim:'}],slotChips(TX,'reslot')),
-  reslot:s=>{done('Rebooked');S.status='Returning patient';dq('rebook');log(`Returning patient rebooked: ${s}`,'ok');return bot([{text:`Booked for ${s}. See you then, Rachel!`}])},
-  rebookLater:()=>{enq('rebook','Top-up reminder','In 2 weeks');log('Top-up reminder snoozed for 2 weeks');return bot([{text:'Sure, I’ll remind you again in two weeks.'}])}
-};
-const route=(go,arg,text)=>(R[go]||R.other)(arg,text);
-
-function pay(){
-  if(S.paid||!S.slot||S.busy)return;
-  S.paid=true;done('Booked');done('Deposit');S.status='Booked';
-  log('Deposit of S$50 received (demo)','ok');log(`Booking added to the clinic calendar: ${S.slot}`,'ok');
-  enq('remind','Visit reminder','Day before visit');
-  bot([{text:`Thank you, payment received! You’re booked for ${S.slot} with Dr Lim.`},{text:'Please fill in this short form before your visit. It saves time at the clinic.'},{card:'form'}]);
-}
-function submitForm(e){
-  e.preventDefault();
-  const fd=new FormData(e.target),flags=[];
-  if(fd.get('q1')==='y')flags.push('pregnant or breastfeeding');
-  if(fd.get('q2')==='y')flags.push('allergies to medicines');
-  if(fd.get('q3')==='y')flags.push('toxin in the last 3 months');
-  S.consent=$('consent').checked;S.form=true;done('Form');$('sheet').hidden=true;
-  log('Pre-visit form received and sent to the nurse for review','ok');
-  log(S.consent?'Marketing consent given and recorded':'No marketing consent: offers will not be sent',S.consent?'ok':'warn');
-  if(flags.length)handoff('Form flagged for review',`Rachel answered yes to: ${flags.join(', ')}. Booked for ${S.slot}. Please review before the visit.`);
-  enq('follow','Follow-up 1 of 3','2 days after consult');
-  bot([{text:'Got it, thank you. Our nurse will review your form before your visit.'},{text:`See you on ${S.slot}! I’ll send a reminder the day before.`}]);
-}
-function quickBook(){
-  if(!S.slot)S.slot=SLOTS[0];
-  if(!S.paid){S.paid=true;done('Booked');done('Deposit');S.status='Booked';log(`Skipped ahead: sample booking used (${S.slot})`)}
-  if(!S.form){S.form=true;done('Form');enq('follow','Follow-up 1 of 3','2 days after consult')}
-}
-function skip(k){
-  if(k==='report')return report();
-  if(S.busy)return;
-  S.chips=[];
-  if(k==='remind'){
-    quickBook();divider('Day before your visit',10*60);done('Reminded');dq('remind');log('Visit reminder sent');
-    return bot([{text:`Hi Rachel, a reminder of your consult at {c} tomorrow (${S.slot}) with Dr Lim.`},{text:'Reply 1 to confirm or 2 to change your booking.'}],[{label:'1  Confirm',go:'confirm'},{label:'2  Change booking',go:'resched'}]);
-  }
-  if(k==='follow'){
-    quickBook();dq('remind');divider('2 days after the consult',11*60);done('Followed up');dq('follow');S.status='Consult done';log('Follow-up 1 of 3 sent (doctor-approved message)');
-    return bot([{text:'Hi Rachel, Dr Lim asked me to check in after your consult. How are you feeling about the plan?'},{text:'If you’re ready, I can book your treatment now, or you can ask me anything.'}],[{label:'Book my treatment',go:'booktx'},{label:'I have a question',go:'question'},{label:'Not right now',go:'later'}]);
-  }
-  if(k==='rebook'){
-    quickBook();dq('remind');dq('follow');dq('f2');if(!S.tx){S.tx=TX[0];done('Followed up')}
-    divider('14 weeks after treatment',10*60+30);dq('rebook');log('Top-up reminder sent (treatment interval reached)');
-    return bot([{text:'Hi Rachel, it’s been about 3½ months since your jawline treatment, which is usually when a top-up is due.'},{text:'Shall I find you a slot with Dr Lim?'}],[{label:'Yes, show slots',go:'rebookYes'},{label:'Maybe later',go:'rebookLater'}]);
-  }
-  if(k==='promo'){
-    divider('A month later',12*60);
-    if(S.consent){log('Offer sent: marketing consent on file','ok');return bot([{text:'Hi Rachel, {c} has opened new Saturday evening slots this month. Reply 1 if you’d like one, or STOP to opt out.'}],[{label:'1  Yes please',go:'rebookYes'}])}
-    log('Offer blocked: no marketing consent on file (PDPA)','warn');
-    S.feed.push({who:'sys',text:'No message sent. Rachel hasn’t agreed to receive offers, so the system skipped her.'});render();
-  }
+  act:async o=>{live();const el=addCard(o);await sleep(o.after??1200);live();return el},
+  ask:async(el,label,doneTxt,urgent)=>{
+   live();
+   if(instant){setPill(el,"done",doneTxt);return}
+   setPill(el,urgent?"urgent":"asking",urgent?"Urgent · waiting for the nurse":"Waiting for you");
+   people(true,urgent);
+   const box=document.createElement("div");box.className="acts";const b=document.createElement("button");b.type="button";b.textContent=label;box.append(b);el.append(box);scrollFeed();
+   setStatus(`Your turn: “${label}” in the agents’ work.`,{turn:true,show:el});
+   await new Promise(res=>{pending=res;b.onclick=()=>{pending=null;res(true)}});
+   live();box.remove();setPill(el,"done",doneTxt);people(false);setStatus("Thanks. The agents carry on.");
+  },
+  set:fn=>{live();fn(S);renderClinic()},
+  log:s=>{live();S.log.push(s)}
+ };
 }
 
-function report(){
-  const need=S.hand.slice().reverse().map(h=>`<li><b>${esc(h.reason)}</b> from Rachel T., waiting since ${esc(h.t)}</li>`);
-  if(S.slot&&!S.paid)need.push(`<li><b>Hot lead:</b> Rachel T. picked ${esc(S.slot)} but hasn’t paid the deposit</li>`);
-  const row=(a,b)=>`<div class="rrow"><span>${a}</span><b>${b}</b></div>`;
-  const r=$('report');
-  r.innerHTML=`<header><div><h3>Morning report for Dr Lim</h3><span>8:00 am · sent to the owner by WhatsApp or email</span></div><button class="xbtn" type="button" id="xrep">Hide</button></header>
-  <div class="rgrid"><div><h4>Needs you today</h4><ul class="need">${need.length?need.join(''):'<li class="ok">Nothing is waiting for you today.</li>'}</ul>
-  <h4>Rachel T. (from this demo)</h4>
-  ${row('Status',esc(S.status))}${row('Booking',S.slot?esc(S.slot):'None yet')}${row('Deposit',S.paid?'S$50 paid':'Not paid')}${row('Pre-visit form',S.form?'Received':'Not yet')}${row('Scheduled messages',S.queue.length)}</div>
-  <div><h4>Across the clinic yesterday</h4>
-  ${row('New enquiries','24')}${row('Median first reply','41 sec')}${row('Consults booked','7')}${row('Deposits paid','S$350')}${row('Treatments booked','4')}${row('No-shows','1')}${row('Payments received','S$3,860')}
-  <p class="rnote">Sample figures. A real report takes every number from the clinic’s booking and payment systems, and never includes health details.</p></div></div>`;
-  r.hidden=false;
-  S.log.unshift({t:'8:00 am',text:'Morning report sent to Dr Lim',k:'ok'});render();
-  r.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'});
+/* last-30-day figures for the insights workflow (sample data) */
+const METRICS=`<small>Last 30 days, against the 30 days before</small>`+[
+ ["Enquiries that became bookings","38%","Instagram 31% · WhatsApp 46% · website 40% · phone 52% · up from 34%"],
+ ["Ad cost per new patient","S$46","Instagram S$38 · Google S$49 · Facebook S$61 · down from S$52"],
+ ["Appointment hours booked","76%","Central 81% · East 69% · up from 73%"],
+ ["Revenue by branch","S$135,800","Central S$84,200 · East S$51,600 · up 6%"],
+ ["Revenue per clinical hour","S$290 to S$610","Dr Lim S$610 · Dr Tan S$540 · Therapist Mei S$290"],
+ ["Patients who rebook within 90 days","58%","up from 52%"]
+].map(([a,b,d])=>`<div class="mt"><span>${a}</span><b>${b}</b><small>${d}</small></div>`).join("");
+const li=a=>a.map(x=>`<li>${x}</li>`).join("");
+
+/* the eight workflows */
+const SC=[
+{title:"Late-night enquiry",tags:"Context, planning, qualification, booking and payment, at 11:30 pm",run:async c=>{
+ c.thread("grace",{name:"Grace W.",channels:["Instagram","WhatsApp"],tag:"New enquiry"});c.open("grace");
+ c.set(s=>{s.kpi.enquiries++;s.kpi.channels.WhatsApp++});
+ await c.msg("grace","note","Earlier on Instagram, 12 days ago: Grace asked about pigmentation and left her mobile number","");
+ await c.msg("grace","pt","<p>I’m concerned about my pigmentation. I have an important wedding in three weeks. How much does laser treatment cost, and can I come this Saturday?</p>","11:30 pm");
+ await c.act({ag:"kate",time:"11:30 pm",t:"Read the message and planned the work",why:"The clinic is closed and no staff are online. Context: this number matches Grace W., who asked about pigmentation on Instagram 12 days ago, so this chat joins her record. Reasoning: a cosmetic concern that needs a doctor’s assessment, a fixed date that makes recovery time matter, a wish for this Saturday, and a price question.",ex:"<small>Plan, routed to three agents</small><ol><li>Concierge: approved information and pricing</li><li>Booking: Saturday consultation slots</li><li>Booking: reserve, register and take payment once she confirms</li><li>Concierge: update the CRM</li><li>Booking: schedule the reminder</li><li>Patient care: a summary for the doctor</li></ol>",used:["CRM"],after:1600});
+ await c.act({ag:"concierge",time:"11:30 pm",t:"Approved information and pricing retrieved",why:"The clinic’s approved answer: pigmentation needs a doctor’s assessment before any laser treatment is recommended, so treatment prices are discussed at the consultation. The approved consultation fee is S$80.",used:["Approved answers"]});
+ await c.act({ag:"booking",time:"11:30 pm",t:"Live appointment system checked",why:"A consultation needs a doctor and a consultation room at the same time. This Saturday, Dr Lim at Central is free at 10:30 am and 2:00 pm.",used:["Calendar"]});
+ await c.msg("grace","kate","<p>Thank you for reaching out. I understand your wedding is in three weeks, so recovery time is an important consideration. Our doctor will need to assess your pigmentation and determine whether laser treatment is appropriate before recommending a procedure.</p><p>We have consultation appointments available this Saturday at 10:30 am and 2:00 pm. Would either timing work for you? I can also share our approved consultation fees.</p>","11:31 pm");
+ await c.msg("grace","pt","<p>10:30 please! How much is the consultation?</p>","11:33 pm");
+ await c.act({ag:"concierge",time:"11:33 pm",t:"Qualified: a serious enquiry, ready to book",why:"A specific concern, a fixed date, and she chose a time. Lead score 91 out of 100, tagged as a hot lead.",used:["CRM"]});
+ c.thread("grace",{tag:"Qualified · 91"});
+ await c.act({ag:"booking",time:"11:33 pm",t:"Saturday 10:30 am reserved after she confirmed",why:"Dr Lim and a consultation room are held together for 15 minutes while she registers and pays, so nobody else can take the slot.",used:["Calendar"]});
+ await c.act({ag:"booking",time:"11:33 pm",t:"Secure registration and payment link sent",why:"One link for her details, her PDPA consent and the S$80 consultation fee.",used:["Payments","Patient records"]});
+ await c.msg("grace","kate",`<p>Lovely, Grace. I’ve reserved Saturday 10:30 am with Dr Lim at our Central branch for the next 15 minutes. The consultation is S$80. Laser prices depend on what the doctor recommends, so Dr Lim will go through them with you before anything is done.</p><div class="pay"><b>Register and pay · S$80</b><span>Secure link · confirms Saturday 10:30 am</span><i>Open secure link</i></div>`,"11:33 pm");
+ await c.msg("grace","note","Grace registered and paid S$80 · 11:36 pm","");
+ c.set(s=>{s.kpi.bookings++;s.kpi.paid+=80;s.res[0].pct+=2});
+ c.thread("grace",{tag:"Booked"});
+ await c.act({ag:"concierge",time:"11:36 pm",t:"CRM updated",why:"Stage moved from enquiry to booked consultation. Source: Instagram, then WhatsApp. Her concern, wedding date and preferred contact are saved.",used:["CRM"]});
+ await c.act({ag:"booking",time:"11:36 pm",t:"Appointment reminder scheduled",why:"Friday at 10:00 am, with one-tap confirm or change and a link to the pre-visit health form.",used:["WhatsApp template"]});
+ await c.act({ag:"care",time:"11:36 pm",t:"Summary ready for Dr Lim",why:"Concern: pigmentation. Key date: a wedding in 3 weeks, so she will want to talk about recovery time. Asked about laser prices. New patient, first seen on Instagram. Kate gives no view on treatment: that is for the doctor.",used:["Patient records"]});
+ await c.msg("grace","kate","<p>You’re booked: Saturday 10:30 am with Dr Lim at our Central branch, and your receipt is on its way. I’ve noted your wedding date so you and Dr Lim can talk about timing. Good night!</p>","11:36 pm");
+ c.log("Late-night pigmentation enquiry at 11:30 pm (Grace W.): consultation booked and paid for Saturday 10:30 am");
+}},
+{title:"Photos for the doctor",tags:"Patient photos, quality check, preparing the consultation, no diagnosis",run:async c=>{
+ c.open("grace");
+ await c.msg("grace","kate","<p>Hi Grace, to help Dr Lim prepare for Saturday, could you send a photo of the areas that concern you? It goes straight into your secure clinic record.</p>","9:00 am");
+ await c.msg("grace","pt",`${photo(false)}<p>Here you go</p>`,"9:12 am");
+ await c.act({ag:"care",time:"9:12 am",t:"Photo checked: too dark and blurred",why:"An image check only: low light and out of focus. Kate asks for a retake. She does not assess the skin.",used:["Image check"]});
+ await c.msg("grace","kate","<p>Thank you! This one is a little dark and blurry. Could you retake it facing a window in daylight, with no filter, and with your whole cheek in the frame?</p>","9:12 am");
+ await c.msg("grace","pt",`${photo(true)}<p>Better?</p>`,"9:15 am");
+ await c.act({ag:"care",time:"9:15 am",t:"Photo filed for Dr Lim",why:"Clear, in focus and in daylight. Saved to Grace’s photo timeline in the clinic’s secure store, dated, as a before-treatment photo.",used:["Photo store"]});
+ await c.msg("grace","kate","<p>That’s perfect, thank you. I’ve shared it securely with Dr Lim for Saturday.</p>","9:15 am");
+ await c.msg("grace","pt","<p>Will it be gone before my wedding?</p>","9:16 am");
+ await c.act({ag:"care",time:"9:16 am",t:"Medical question passed to the doctor",why:"Whether and how fast her pigmentation can improve is a clinical judgement, so Kate doesn’t answer it. It’s added to Dr Lim’s summary for Saturday, next to the photo.",used:["Patient records"]});
+ await c.msg("grace","kate","<p>That’s a question for Dr Lim, who will assess your skin on Saturday and talk you through your options and timing with your wedding in mind. I’ve added it to the doctor’s notes.</p>","9:16 am");
+ c.log("Photos checked and filed for Dr Lim (Grace W.), with her question for the doctor");
+}},
+{title:"Missed call, cancellation",tags:"Phone to WhatsApp, rescheduling, waiting list",run:async c=>{
+ c.thread("daniel",{name:"Daniel K.",channels:["Phone"],tag:"Existing patient"});c.open("daniel");
+ await c.msg("daniel","note","Missed call from +65 •••• 2231 · 12:40 pm · front desk busy","");
+ c.thread("daniel",{channels:["Phone","WhatsApp"]});
+ await c.act({ag:"concierge",time:"12:40 pm",t:"Missed call followed up on WhatsApp",why:"The number belongs to Daniel K., an existing patient who agreed to WhatsApp messages. The approved missed-call message goes out at once.",used:["Patient records","WhatsApp template"]});
+ await c.msg("daniel","kate",`<p>Hi Daniel, it’s Kate from ${CK}. Sorry we missed your call. Can I help here, or would you like a call back?</p>`,"12:41 pm");
+ await c.msg("daniel","pt","<p>Need to cancel my pico laser tomorrow 3pm, something came up</p>","12:43 pm");
+ await c.act({ag:"booking",time:"12:43 pm",t:"Offered to move it instead of cancelling",why:"A moved visit isn’t a lost visit. The next two pico laser slots at Central that fit his usual times are Saturday 11:00 am and Tuesday 6:30 pm.",used:["Calendar"]});
+ await c.msg("daniel","kate","<p>No problem, Daniel. Would you like to move it instead? The pico laser is free this Saturday at 11:00 am or next Tuesday at 6:30 pm at Central.</p>","12:43 pm");
+ await c.msg("daniel","pt","<p>Sat 11 works</p>","12:44 pm");
+ c.thread("daniel",{tag:"Moved to Sat"});
+ await c.act({ag:"booking",time:"12:44 pm",t:"Moved to Saturday 11:00 am",why:"The pico laser and a treatment room are rebooked together, and his deposit carries over. Tomorrow at 3:00 pm is now empty.",used:["Calendar","Payments"]});
+ await c.msg("daniel","kate","<p>Done. You’re now booked for Saturday 11:00 am at Central, and your deposit carries over. See you then!</p>","12:44 pm");
+ c.thread("priya",{name:"Priya S.",channels:["WhatsApp"],tag:"Waiting list"});
+ await c.act({ag:"booking",time:"12:45 pm",t:"Empty slot offered to the waiting list",why:"Priya S. is first in line. She wants the pico laser on weekday afternoons at Central, and agreed to slot alerts. The approved slot-available message goes to her.",used:["Calendar","WhatsApp template"]});
+ c.open("priya");
+ await c.msg("priya","kate",`<p>Hi Priya, it’s Kate from ${CK}. A pico laser slot just opened at Central: tomorrow (Friday) at 3:00 pm. Would you like it? I can hold it for 10 minutes.</p>`,"12:45 pm");
+ await c.msg("priya","pt","<p>Yes please!!</p>","12:49 pm");
+ await c.msg("priya","note","Deposit paid · S$50 · card · 12:51 pm","");
+ c.set(s=>{s.kpi.refilled++;s.kpi.bookings++;s.kpi.paid+=50;s.res[4].pct+=6;s.wl[0].gone=true});
+ c.thread("priya",{tag:"Booked"});
+ await c.act({ag:"booking",time:"12:51 pm",t:"Slot refilled in 6 minutes",why:"Priya booked and paid her deposit. Pico laser bookings this week rise from 63% to 69%.",used:["Calendar","Payments"]});
+ await c.msg("priya","kate","<p>Booked: Friday 3:00 pm at Central, and your deposit is received. I’ll send a reminder the day before.</p>","12:51 pm");
+ c.log("1 pico laser cancellation moved to Saturday, and its slot refilled from the waiting list in 6 minutes");
+}},
+{title:"Aftercare escalation",tags:"Recovery check-in, possible complication, nurse alert, feedback",run:async c=>{
+ c.thread("sarah",{name:"Sarah L.",channels:["WhatsApp"],tag:"Day 1 after treatment"});c.open("sarah");
+ await c.act({ag:"care",time:"10:00 am",t:"Day-1 recovery check-in sent",why:"Sarah L. had a filler treatment yesterday. The doctor-approved check-in goes out, with Dr Lim’s aftercare instructions attached.",used:["Patient records","WhatsApp template"]});
+ await c.msg("sarah","kate",`<p>Hi Sarah, it’s Kate from ${CK}. How are you feeling after yesterday’s treatment? Dr Lim’s aftercare instructions are attached. Tell us if anything worries you.</p><span class="file"><i>PDF</i>Aftercare instructions</span>`,"10:00 am");
+ await c.msg("sarah","pt","<p>The swelling is worse today and one side looks pale and really painful</p>","10:06 am");
+ c.thread("sarah",{tag:"Urgent",urgent:true});
+ c.set(s=>{s.kpi.escalations++});
+ const el=await c.act({ag:"care",time:"10:06 am",st:"urgent",t:"Possible complication: nurse alerted now",why:"Worsening pain and a change in skin colour are on the clinic’s warning-sign list. Kate doesn’t assess it. Nurse Joanne is alerted by phone and in the inbox, with a summary of the chat.",used:["Staff alert"],after:400});
+ await c.msg("sarah","kate","<p>Thank you for telling us, Sarah. I’ve alerted Nurse Joanne, who will call you in the next few minutes. If it gets worse or you feel unwell, call the clinic now, or 995 in an emergency.</p>","10:06 am");
+ await c.ask(el,"Nurse Joanne: mark as called","Handled in 2 min",true);
+ await c.msg("sarah","staff","<p>Hi Sarah, Joanne here. As we discussed on the phone, Dr Lim will see you today at 11:00 am. See you soon.</p>","10:09 am",{by:"Nurse Joanne"});
+ c.thread("sarah",{tag:"Seen by nurse",urgent:false});
+ c.set(s=>{s.res[0].pct+=2});
+ await c.act({ag:"booking",time:"10:09 am",t:"Review booked today at 11:00 am with Dr Lim",why:"The nurse has taken over this chat. Kate stays quiet in it until the nurse hands it back.",used:["Calendar"]});
+ await c.act({ag:"care",time:"10:15 am",st:"alert",t:"Feedback collected from yesterday’s visits",why:"6 replies, average 4.5 out of 5. One comment is flagged for the manager: “Waited 20 minutes past my appointment time.”",used:["CRM"]});
+ c.set(s=>{s.flagged=true});
+ c.log("1 urgent aftercare concern (Sarah L.): nurse called within 2 minutes, Dr Lim review booked");
+}},
+{title:"Packages and reviews",tags:"Retention, personalised follow-ups, consent",run:async c=>{
+ await c.act({ag:"concierge",time:"9:00 am",t:"Checked who is due for care",why:"From treatment plans and packages: 3 overdue doctor-recommended reviews, 2 unfinished pico laser programmes and 5 patients with unused package sessions. 2 are left out because they haven’t agreed to reminders.",used:["Patient records","CRM"]});
+ const el=await c.act({ag:"concierge",time:"9:01 am",t:"8 personal messages drafted",why:"Each uses the patient’s history, preferred channel and best time of day. One example:",ex:`<small>To Aisha R. · WhatsApp · weekday evenings</small>Hi Aisha, it’s Kate from ${CK}. You have 2 skin booster sessions left in your package. Would you like to book one? I have Tuesday 6:30 pm or Wednesday 7:00 pm at Central.`,used:["CRM"],after:300});
+ await c.ask(el,"Approve and send all 8","Approved and sent");
+ c.set(s=>{s.kpi.sent+=8});
+ await c.act({ag:"concierge",time:"9:02 am",t:"Sent at each patient’s best time",why:"6 on WhatsApp and 2 by email, as each patient prefers, using approved message templates.",used:["WhatsApp template","Email"]});
+ c.thread("aisha",{name:"Aisha R.",channels:["WhatsApp"],tag:"Package: 2 sessions left"});c.open("aisha");
+ await c.msg("aisha","kate",`<p>Hi Aisha, it’s Kate from ${CK}. You have 2 skin booster sessions left in your package. Would you like to book one? I have Tuesday 6:30 pm or Wednesday 7:00 pm at Central.</p>`,"6:00 pm");
+ await c.msg("aisha","pt","<p>Tue 6.30 works!</p>","6:12 pm");
+ await c.msg("aisha","kate","<p>Booked: Tuesday 6:30 pm at Central. That leaves 1 session in your package.</p>","6:12 pm");
+ c.thread("aisha",{tag:"Booked"});
+ c.set(s=>{s.kpi.bookings+=2;s.res[2].pct+=3;s.res[4].pct+=3;s.stock[2].need=4});
+ await c.act({ag:"booking",time:"6:30 pm",t:"2 bookings from today’s reminders so far",why:"Aisha R. (skin booster, Tuesday) and Ben C. (pico laser programme, session 4 of 6, Saturday).",used:["Calendar"]});
+ c.log("8 care and package reminders sent; 2 booked so far");
+}},
+{title:"Stock from bookings",tags:"Consumables, expiry dates, restock request for approval",run:async c=>{
+ await c.act({ag:"ops",time:"7:00 pm",t:"Stock checked against the next 14 days of bookings",why:"Every booked procedure is matched to the consumables it uses, then compared with what’s on the shelf.",used:["Inventory","Calendar"]});
+ await c.act({ag:"ops",time:"7:00 pm",st:"alert",t:"Filler will run short next week",why:"18 syringes are needed for booked treatments, and 12 are in stock: 6 short.",used:["Inventory"]});
+ c.set(s=>{s.stock[2].exp=true});
+ await c.act({ag:"ops",time:"7:00 pm",st:"alert",t:"Skin booster stock expires in 21 days",why:`8 vials expire in 21 days, and only ${S.stock[2].need} are booked. Suggestion: offer booster sessions first to patients with unused booster sessions in their packages.`,used:["Inventory"]});
+ const el=await c.act({ag:"ops",time:"7:01 pm",t:"Restock request ready for approval",why:"10 filler syringes from the clinic’s usual supplier: enough for the shortfall plus a small buffer. Ordering stays with the manager.",used:["Inventory"],after:300});
+ await c.ask(el,"Approve restock request","Approved");
+ c.set(s=>{s.restock="approved";s.stock[0].order=10});
+ await c.act({ag:"ops",time:"7:05 pm",t:"Approved request sent to the supplier",why:"The forecast now counts the 10 syringes on order, so filler is covered.",used:["Inventory","Email"]});
+ c.log("Filler restock of 10 syringes approved; skin booster stock flagged before it expires");
+}},
+{title:"Consult notes to sign",tags:"Digital health form, organised record, consented recording, notes for the doctor to sign",run:async c=>{
+ c.open("grace");
+ await c.act({ag:"booking",time:"Fri 10:00 am",t:"Reminder sent, with the health form",why:"The reminder set up after her booking goes out on time. Grace hasn’t filled in her pre-visit health form yet, so the link is included.",used:["WhatsApp template"]});
+ await c.msg("grace","kate",`<p>Hi Grace, a reminder of your consultation tomorrow, Saturday, at 10:30 am with Dr Lim at our Central branch. Please fill in your pre-visit health form before you come. It takes about 3 minutes.</p><div class="pay"><b>Pre-visit health form</b><span>Medical history · medicines · allergies · past treatments</span><i>Open form</i></div>`,"Fri 10:00 am");
+ await c.msg("grace","note","Grace confirmed her visit and completed the form · Fri 10:20 am","");
+ await c.act({ag:"care",time:"Fri 10:20 am",t:"Health form filed, two answers flagged",why:"Her answers go straight into her record, so nobody types them again. Two are on the clinic’s must-see list for the doctor: she uses a retinol cream at night, and she had a beach holiday 2 weeks ago. Kate flags them; she doesn’t judge what they mean.",used:["Patient records"]});
+ await c.act({ag:"care",time:"Sat 10:20 am",t:"Consultation summary on Dr Lim’s screen",why:"One page before Grace walks in: her concern and wedding date, her Instagram and WhatsApp history, her photos, her form with the 2 flags, and her question about timing.",used:["Patient records","CRM"]});
+ await c.act({ag:"care",time:"Sat 10:32 am",t:"Recording started, with Grace’s consent",why:"Dr Lim asked first, and Grace agreed on the clinic tablet. Her consent is saved with the time. Without it, nothing is recorded.",used:["Patient records"]});
+ const el=await c.act({ag:"care",time:"Sat 10:58 am",t:"Draft consultation notes ready for Dr Lim",why:"Written from the transcript, in the clinic’s note format. Nothing goes into her record until Dr Lim checks and signs it.",ex:"<small>Draft for Dr Lim to check · Grace W. · consultation</small><b>Concern:</b> pigmentation on both cheeks; wedding in 3 weeks.<br><b>Form answers discussed:</b> retinol cream at night; beach holiday 2 weeks ago.<br><b>Assessment and plan, as Dr Lim gave them:</b> options, risks and recovery time explained with the wedding date in mind. Plan agreed: pico laser, first session on Tuesday, review 10 days later.<br><b>Consent:</b> recording consent given at 10:32 am.",used:["Patient records"],after:300});
+ await c.ask(el,"Dr Lim: approve and sign","Signed by Dr Lim");
+ c.set(s=>{s.kpi.notes++;s.kpi.bookings++;s.res[0].pct+=2;s.res[4].pct+=3});
+ await c.act({ag:"booking",time:"Sat 11:02 am",t:"Treatment and review booked",why:"Tuesday with Dr Lim and the pico laser at Central, and a review 10 days later, a few days before the wedding.",used:["Calendar"]});
+ await c.act({ag:"care",time:"Sat 11:02 am",t:"Signed notes filed, instructions sent",why:"The signed notes are saved to Grace’s record. Dr Lim’s instructions for before Tuesday go to her on WhatsApp, and recovery check-ins are set for after the session.",used:["Patient records","WhatsApp template"]});
+ await c.msg("grace","kate","<p>Thank you for coming in today, Grace. Here are Dr Lim’s instructions for before Tuesday’s session, as you discussed. I’ll check in with you after your treatment, and you can message us here anytime.</p><span class=\"file\"><i>PDF</i>Before your treatment</span>","Sat 11:05 am");
+ c.thread("grace",{tag:"Treatment booked"});
+ c.log("Consultation notes for Grace W. drafted from the consented recording and signed by Dr Lim; treatment booked for Tuesday");
+}},
+{title:"Insights and alerts",tags:"Conversion, ad costs, appointment use, revenue by branch, productivity, retention, early warnings",run:async c=>{
+ c.thread("owner",{name:"Dr Lim",role:"owner",channels:["WhatsApp"],tag:"Management"});
+ c.set(s=>{s.kpi.alerts++});
+ await c.act({ag:"ops",time:"Sat 1:00 pm",st:"alert",t:"Unusual: 3 no-shows at East this morning",why:"East usually has 0 or 1 on a Saturday morning. All 3 were booked by phone without a deposit, and none answered their reminder. Management is told now, not at the end of the month.",used:["Calendar","Payments"]});
+ c.open("owner");
+ await c.msg("owner","kate","<p><b>Heads-up:</b> 3 no-shows at East this morning, against a usual 0 or 1. All 3 were phone bookings without a deposit, and none answered their reminder.</p><p>Suggestion: send phone bookings the same S$50 deposit link as chat bookings. Reply YES and I’ll set it up from Monday.</p>","Sat 1:00 pm");
+ await c.msg("owner","pt","<p>YES, do it</p>","Sat 1:06 pm");
+ await c.act({ag:"booking",time:"Sat 1:06 pm",t:"Deposits extended to phone bookings from Monday",why:"Approved by Dr Lim on WhatsApp 6 minutes after the alert. Phone bookings at both branches now get the deposit link too.",used:["Payments","Calendar"]});
+ c.log("3 no-shows at East flagged at 1:00 pm on Saturday; Dr Lim approved deposits for phone bookings 6 minutes later");
+ await c.act({ag:"ops",time:"Sun 8:00 am",t:"Last 30 days worked out",why:"Counted by code from the clinic’s booking, billing and ad-spend records, and compared with the 30 days before. Kate puts it into plain words.",ex:METRICS,used:["CRM","Calendar","Payments","Ad accounts"],after:1600});
+ c.set(s=>{s.kpi.alerts++});
+ await c.act({ag:"ops",time:"Sun 8:00 am",st:"alert",t:"Pattern: East’s weekday mornings are half empty",why:"Over the last 3 weeks, 48% of East’s weekday-morning hours were booked, against 80% for the rest of East’s week. That accounts for most of the gap between the branches.",used:["Calendar"]});
+ await c.act({ag:"kate",time:"Sun 8:00 am",t:"Morning brief sent to Dr Lim",why:"The agents supply the numbers; Kate writes them up and adds what needs a decision today.",used:["CRM","Calendar","Payments","Inventory"],after:500});
+ const k=S.kpi,ch=k.channels,needs=[];
+ if(S.flagged)needs.push("Read 1 feedback comment flagged for you: a patient waited 20 minutes past their appointment time.");
+ needs.push("Look at East’s weekday mornings: only 48% booked over the last 3 weeks.");
+ needs.push("Farah A. wants a Saturday afternoon consultation at East, which is fully booked. Can Dr Tan add a slot?");
+ if(S.restock!=="approved")needs.push("Approve the filler restock: 6 syringes short next week.");
+ await c.msg("owner","kate",`<p><b>Good morning, Dr Lim.</b> Here’s what happened at ${CK} since your last brief:</p><ul>${li(S.log)}</ul><p><b>This week so far:</b> ${k.enquiries} enquiries (Instagram ${ch.Instagram}, WhatsApp ${ch.WhatsApp}, website ${ch.Website}, phone ${ch.Phone}), ${k.bookings} bookings, S$${k.paid} paid in advance, ${k.refilled} cancelled slot${k.refilled===1?"":"s"} refilled.</p><p><b>Last 30 days:</b> 38% of enquiries booked (up from 34%), S$46 of ads per new patient (down from S$52), S$135,800 revenue (Central S$84,200, East S$51,600), and 76% of appointment hours booked.</p><p><b>Needs you today:</b></p><ul>${li(needs)}</ul><span class="file"><i>PDF</i>Full 30-day report</span>`,"Sun 8:00 am");
+}}
+];
+
+/* workflow picker */
+$("scenarios").innerHTML=SC.map((s,i)=>`<button class="sc" type="button" data-n="${i+1}" aria-pressed="false"><span class="n">${i+1}</span><b>${s.title}</b></button>`).join("");
+const scBtns=[...document.querySelectorAll(".sc")];
+const markScen=n=>scBtns.forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.n===n)));
+
+async function play(list){
+ const t=++RUN;
+ if(pending){const p=pending;pending=null;p(false)}
+ S=fresh();prevK={};$("feed").innerHTML="";scBtns.forEach(b=>b.classList.remove("done"));people(false);light(null,[]);renderAll();
+ const c=ctx(t);
+ try{
+  instant=true;
+  for(let i=1;i<list[0];i++){await SC[i-1].run(c);scBtns[i-1].classList.add("done")}
+  instant=false;
+  $("feed").innerHTML="";
+  if(list[0]>1)feedLine(`Workflows 1 to ${list[0]-1} have already run in the background, so this one carries on from there.`,"fnote");
+  prevK={};renderClinic();
+  for(const n of list){
+   markScen(n);feedLine(`Workflow ${n} · ${SC[n-1].title}`,"divider");
+   setStatus(`Playing workflow ${n} of 8: ${SC[n-1].title}. ${SC[n-1].tags}.`);
+   await SC[n-1].run(c);
+   scBtns[n-1].classList.add("done");
+   await c.wait(900);
+  }
+  light(null,[]);
+  if(list.length>1)setStatus("All eight workflows done. People made five decisions: the nurse’s call, the reminders, the restock, Dr Lim’s sign-off on the notes and the deposit rule. Kate and her agents did the rest.");
+  else{const n=list[0];setStatus(`Workflow ${n} done.`,n<8?{next:[`Next: ${SC[n].title}`,()=>play([n+1])]}:{next:["Play all 8 from the start",()=>play([1,2,3,4,5,6,7,8])]})}
+ }catch(e){instant=false;if(e!==STOP)throw e}
 }
 
-function init(){
-  S={feed:[],log:[],queue:[],hand:[],chips:[],done:new Set(['Enquiry']),slot:null,paid:false,form:false,consent:null,tx:null,status:'New enquiry',busy:false,typing:false,min:23*60+48};
-  S.feed=[{who:'div',text:'Today'},
-    {who:'pt',text:'Hi, how much for jawline Botox?',time:'11:47 pm'},
-    {who:'bot',text:'Hi! Thanks for messaging {c}. Jawline slimming with toxin starts from S$450, and the doctor confirms the exact dose at your consult.',time:'11:47 pm'},
-    {who:'bot',text:'The consult is S$80, and it’s waived if you go ahead with treatment the same day. Would you like to book one?',time:'11:48 pm'}];
-  S.log=[{t:'11:48 pm',text:'Answered from the approved price list',k:'ai'},{t:'11:47 pm',text:'First reply sent in 38 seconds (clinic closed)',k:'ai'},{t:'11:47 pm',text:'Lead tagged: Instagram ad “Jawline Dec”',k:'ai'},{t:'11:47 pm',text:'New enquiry from Rachel T.',k:'ok'}];
-  S.chips=[C.book,C.down,C.human];
-  $('intake').reset();$('sheet').hidden=true;$('report').hidden=true;
-  render();
-}
+/* controls */
+const toDemo=()=>$("demo").scrollIntoView({behavior:"smooth",block:"start"});
+scBtns.forEach(b=>b.addEventListener("click",()=>play([+b.dataset.n])));
+$("runAll").addEventListener("click",()=>{toDemo();play([1,2,3,4,5,6,7,8])});
+$("watch1").addEventListener("click",()=>{toDemo();play([1])});
+$("speed").addEventListener("click",e=>{speed=speed===1?2.5:1;e.currentTarget.textContent=speed===1?"Speed: normal":"Speed: fast";e.currentTarget.setAttribute("aria-pressed",String(speed!==1))});
+$("threads").addEventListener("click",e=>{const b=e.target.closest(".tc");if(!b)return;S.active=b.dataset.id;S.threads[S.active].unread=false;renderThreads();renderThread()});
+$("clinic").addEventListener("input",e=>{clinic=e.target.value.trim()||"Petal Aesthetic Clinic";fillCk(document)});
+if(matchMedia("(max-width:860px)").matches)$("archD").open=false;
 
-$('chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b||S.busy)return;const c=S.chips[+b.dataset.i];pt(c.label);route(c.go,c.arg,c.label)});
-$('bar').addEventListener('submit',e=>{e.preventDefault();const v=$('msg').value.trim();if(!v||S.busy)return;$('msg').value='';pt(v);const g=intent(v);route(g,null,v)});
-$('feed').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='pay')pay();if(b.dataset.act==='form'&&!S.busy){$('sheet').hidden=false;$('intake').querySelector('input').focus()}});
-$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')$('sheet').hidden=true});
-$('intake').addEventListener('submit',submitForm);
-document.querySelector('.sk').addEventListener('click',e=>{const b=e.target.closest('[data-skip]');if(b)skip(b.dataset.skip)});
-$('clinic').addEventListener('input',render);
-$('reset').addEventListener('click',init);
-$('report').addEventListener('click',e=>{if(e.target.id==='xrep')$('report').hidden=true});
-init();
+S=fresh();renderAll();
+setStatus("Pick a workflow to watch, or play all eight. You’ll be asked to approve things along the way.");
+feedLine("The agents’ actions appear here as they work, each with the system used and why.","fnote");
 }
 </script>
 </body>
